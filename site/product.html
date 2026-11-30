@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detail Produk | Blibli</title>
+<meta name="description" content="Detail produk di Blibli. Produk 100% original, garansi resmi, gratis pengembalian 15 hari, dan jaminan tepat waktu.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main>
+  <div class="wrap">
+    <nav class="crumb" id="pdp-crumb" aria-label="Breadcrumb"><a href="/">Home</a></nav>
+  </div>
+
+  <div class="wrap" id="pdp-root" aria-busy="true">
+    <!-- 骨架：脚本渲染前的兜底，避免白屏 -->
+    <div class="pdp">
+      <div class="gallery">
+        <div class="main sk"></div>
+        <div class="thumbs">
+          <span class="sk" style="width:62px;height:62px;display:block;flex:none"></span>
+          <span class="sk" style="width:62px;height:62px;display:block;flex:none"></span>
+          <span class="sk" style="width:62px;height:62px;display:block;flex:none"></span>
+          <span class="sk" style="width:62px;height:62px;display:block;flex:none"></span>
+        </div>
+        <div class="share"><span class="sk" style="width:64px;height:14px;display:block"></span></div>
+      </div>
+      <div>
+        <div class="sk" style="height:24px;width:88%"></div>
+        <div class="sk" style="height:24px;width:62%;margin-top:8px"></div>
+        <div class="sk" style="height:32px;width:40%;margin-top:16px"></div>
+        <div class="sk" style="height:14px;width:52%;margin-top:12px"></div>
+        <div class="sk" style="height:70px;width:100%;margin-top:18px"></div>
+        <div class="sk" style="height:96px;width:100%;margin-top:14px"></div>
+        <div class="sk" style="height:44px;width:100%;margin-top:18px"></div>
+      </div>
+      <div class="side">
+        <div class="sk" style="height:120px;width:100%"></div>
+        <div class="sk" style="height:180px;width:100%;margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer id="site-footer" class="footer"></footer>
+
+<div class="sticky-buy" id="sticky-buy" hidden>
+  <div class="wrap in">
+    <img id="sb-img" src="/assets/placeholder.svg" alt="">
+    <div class="nm" id="sb-name"></div>
+    <div class="tot">Total harga<b id="sb-total">Rp0</b></div>
+    <button class="btn" type="button" id="sb-add">Tambah ke keranjang</button>
+  </div>
+</div>
+
+<script src="/assets/app.js"></script>
+<script src="/assets/product.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akun Saya | Blibli</title>
+<meta name="description" content="Kelola akun Blibli: data member, alamat pengiriman, riwayat pesanan, dan keluar akun.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+<style>
+  .acct-card { display: flex; gap: 16px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 6px 0 16px; background: linear-gradient(135deg, #e8f1ff 0%, #ffffff 70%); }
+  .acct-av { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 800; flex: none; }
+  .acct-id { min-width: 0; }
+  .acct-nm { font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .acct-mail { font-size: 12.5px; color: var(--muted); margin-top: 3px; word-break: break-all; }
+  .acct-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  .acct-tags .badge { font-size: 11px; padding: 2px 8px; }
+  .acct-acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .co-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .co-head h3 { margin: 0; }
+  .co-head .btn { margin-left: auto; }
+  .addr-item { padding: 12px 14px; border-bottom: 1px solid var(--line-2); font-size: 12.5px; }
+  .addr-item:last-child { border-bottom: 0; }
+  .addr-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .addr-line { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .addr-empty { padding: 14px; }
+  .addr-demo { background: var(--bg-soft); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--ink-2); margin: 8px 0 12px; line-height: 1.7; }
+  .addr-form { border-top: 1px solid var(--line-2); padding: 14px 14px 4px; }
+  .addr-form .btn-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .order-row { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+  .order-row:last-child { border-bottom: 0; }
+  .order-no { font-weight: 700; font-size: 13px; }
+  .order-sub { font-size: 11.5px; color: var(--muted); }
+  .order-tot { margin-left: auto; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .badge.st-ok { background: var(--green-soft); color: #00753f; }
+  .badge.st-wait { background: #fff4e0; color: #b26a00; }
+  .badge.st-cancel { background: var(--red-soft); color: #b3001f; }
+  #orders { scroll-margin-top: 130px; }
+  .acct-empty-t { font-size: 18px; color: var(--ink); margin-bottom: 6px; }
+  .acct-empty-p { margin-bottom: 16px; }
+  .acct-empty-b { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  @media (max-width: 720px) {
+    .acct-card { flex-wrap: wrap; }
+    .acct-acts { margin-left: 0; width: 100%; }
+    .acct-acts .btn { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Akun Saya</h1>
+    </div>
+    <div id="acct-root"></div>
+  </div>
+</main>
+<footer id="site-footer" class="footer"></footer>
+<script src="/assets/app.js"></script>
+<script src="/assets/account.js"></script>
+</body>
+</html>

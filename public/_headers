@@ -1,0 +1,20 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https://annangourmet.makeup wss://annangourmet.makeup; frame-src 'self' https://annangourmet.makeup; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: payment=(self), clipboard-write=(self)
+
+/bp/*
+  Cache-Control: public, max-age=300
+
+/data/*
+  Cache-Control: public, max-age=3600
+
+/data/index.json.gz
+  Cache-Control: public, max-age=86400
+
+/assets/*
+  Cache-Control: public, max-age=3600
+
+/_headers
+  Cache-Control: no-store

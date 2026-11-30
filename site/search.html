@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cari Produk | Blibli</title>
+<meta name="description" content="Cari produk di Blibli: temukan brand, harga, dan rating terbaik dari jutaan produk original. Gratis pengembalian dan jaminan tepat waktu.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+  /* 仅本页自有组件，不改 base.css 的任何既有类 */
+  .page-head .cnt { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .srch-bar { max-width: 720px; margin: 8px 0 4px; }
+  .srch-bar .search { max-width: none; }
+  .srch-bar .search form { height: 44px; }
+  .srch-title { margin-bottom: 2px; }
+  .search-filters { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 14px 0 16px; background: #fff; }
+  .search-filters h4 { font-size: 13px; margin-bottom: 10px; }
+  .search-filters .opts { display: flex; flex-wrap: wrap; gap: 8px 18px; max-height: none; }
+  .search-filters label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+  .search-filters input[type=checkbox] { accent-color: var(--blue); }
+  .search-filters .num { color: var(--muted-2); font-size: 11px; }
+  .search-filters .reset { margin-left: auto; }
+  @media (max-width: 720px) { .search-filters .opts { gap: 8px 14px; } }
+</style>
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main class="wrap">
+  <div class="page-head">
+    <h1 class="srch-title" id="res-h1">Cari produk di Blibli</h1>
+    <div class="cnt" id="res-cnt"></div>
+  </div>
+
+  <div class="srch-bar">
+    <div class="search">
+      <form action="/search" method="get" role="search" id="srch-form">
+        <input id="sq" name="q" type="search" autocomplete="off" placeholder="Cari brand, produk, atau seller" aria-label="Cari produk">
+        <button class="go" type="submit" aria-label="Cari">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="cat-icons" id="popular"></div>
+
+  <div id="brand-filter"></div>
+
+  <div class="listing-head" id="listing-head"></div>
+  <div class="grid-products" id="grid"></div>
+  <div class="pager" id="pager"></div>
+</main>
+<footer id="site-footer" class="footer"></footer>
+<script src="/assets/app.js"></script>
+<script src="/assets/search.js"></script>
+</body>
+</html>

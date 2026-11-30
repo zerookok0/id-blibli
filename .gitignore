@@ -1,0 +1,14 @@
+# 抓取原件（体积大，不入库）
+raw/
+_recon/
+_browser/
+_recon_home.html
+
+# 构建产物
+dist/
+.wrangler/
+node_modules/
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+name = "blibli-clone"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+
+# 部署：
+#   npx wrangler pages deploy dist --project-name blibli-clone
+# 或在 Cloudflare 面板接 GitHub 仓库：
+#   Build command:      npm run build
+#   Output directory:   dist
+#   Node version:       22（环境变量 NODE_VERSION=22）
+#
+# 抓取原件体积大，不入库：raw/  _recon/  _browser/

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk ke Blibli | Akun Blibli</title>
+<meta name="description" content="Masuk ke akun Blibli untuk melihat pesanan, menyimpan alamat pengiriman, dan menikmati promo khusus member.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+<style>
+  .pwd-wrap { position: relative; }
+  .pwd-wrap input { padding-right: 88px; }
+  .pwd-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--blue); font-size: 12px; font-weight: 700; }
+  .pwd-toggle:hover { background: var(--blue-softer); }
+  .login-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 16px; flex-wrap: wrap; }
+  .login-row .forgot { font-size: 12px; font-weight: 700; color: var(--blue); }
+  .login-perks { margin-top: 18px; border-top: 1px solid var(--line-2); padding-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div id="login-note" hidden></div>
+      <h1>Masuk ke Blibli</h1>
+      <p class="sub">Masuk pakai email atau nomor HP kamu. Pesanan, alamat, dan poin member langsung tersimpan di satu akun.</p>
+      <div id="login-err" hidden></div>
+      <form id="login-form" action="/api/customer/login" method="post" novalidate>
+        <div class="field">
+          <label for="email">Email atau nomor HP</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" spellcheck="false" required>
+          <div class="err" id="err-email" hidden></div>
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <div class="pwd-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+            <button class="pwd-toggle" type="button" id="pwd-toggle" aria-pressed="false" aria-label="Tampilkan kata sandi">Lihat</button>
+          </div>
+          <div class="err" id="err-password" hidden></div>
+        </div>
+        <div class="login-row">
+          <label class="check-line" for="remember"><input type="checkbox" id="remember" name="remember" checked><span>Ingat saya</span></label>
+          <a class="forgot" href="/policy?slug=faq">Lupa kata sandi?</a>
+        </div>
+        <button class="btn block" type="submit" id="btn-login">Masuk</button>
+      </form>
+      <div class="auth-alt">Belum punya akun? <a href="/register">Daftar</a></div>
+      <div class="login-perks">
+        Dengan masuk, kamu setuju pada <a href="/policy?slug=terms" style="color:var(--blue);font-weight:700">Syarat &amp; Ketentuan</a>
+        dan <a href="/policy?slug=privacy" style="color:var(--blue);font-weight:700">Kebijakan Privasi</a> Blibli.
+      </div>
+    </div>
+  </div>
+</main>
+<footer id="site-footer" class="footer"></footer>
+<script src="/assets/app.js"></script>
+<script src="/assets/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semua Kategori | Blibli</title>
+<meta name="description" content="Jelajahi semua kategori di Blibli: elektronik, handphone, fashion, kesehatan &amp; kecantikan, kebutuhan bayi, home &amp; living, dan banyak lagi. Produk 100% original, harga terbaik.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+  /* 仅本页自有组件，不改 base.css 的任何既有类 */
+  .cat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .cat-tile { border: 1px solid var(--line-2); border-radius: var(--radius); background: #fff; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px; transition: box-shadow .15s, border-color .15s, transform .15s; }
+  .cat-tile:hover { box-shadow: var(--shadow-2); border-color: #e0e8f5; transform: translateY(-1px); }
+  .cat-tile .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--blue-soft); display: grid; place-items: center; font-size: 20px; }
+  .cat-tile b { font-size: 13px; color: var(--ink); }
+  .cat-tile .n { font-size: 11.5px; color: var(--muted); }
+  .cat-tile .kids { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .cat-tile .kids span { font-size: 10.5px; color: var(--muted); background: var(--bg-soft); border-radius: 3px; padding: 1px 5px; }
+  .filters-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .36); z-index: 990; display: none; }
+  .filters-backdrop.on { display: block; }
+  .filters .f-empty { font-size: 12px; color: var(--muted-2); }
+  #hero-slot:empty { display: none; }
+  @media (max-width: 900px) { .cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .cat-tile { padding: 11px; } }
+</style>
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main class="wrap">
+  <nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav>
+
+  <!-- 无 cat 参数：全部根类目瓷片 -->
+  <section id="roots-view" hidden>
+    <div class="listing-head">
+      <h1>Semua Kategori</h1>
+      <span class="cnt" id="roots-cnt"></span>
+    </div>
+    <div class="cat-tiles" id="roots-grid"></div>
+  </section>
+
+  <!-- 有 cat 参数：类目列表 -->
+  <section id="cat-view" hidden>
+    <div id="hero-slot"></div>
+    <div class="cat-icons" id="cat-icons"></div>
+
+    <div class="listing">
+      <aside class="filters" id="filters" aria-label="Filter produk"></aside>
+      <div>
+        <button type="button" class="btn soft sm mfilter-btn" id="mfilter-btn" aria-controls="filters" aria-expanded="false">
+          Filter &amp; Urutkan
+        </button>
+        <div class="listing-head" id="listing-head"></div>
+        <div class="grid-products" id="grid"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="filters-backdrop" id="filters-backdrop"></div>
+<footer id="site-footer" class="footer"></footer>
+<script src="/assets/app.js"></script>
+<script src="/assets/catalog.js"></script>
+</body>
+</html>

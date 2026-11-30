@@ -1,0 +1,17 @@
+{
+  "name": "blibli-clone",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "1:1 storefront clone of blibli.com — static site + Cloudflare Pages Functions + /bp checkout connector",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify": "node scripts/verify.mjs",
+    "parse": "node scripts/parse.mjs",
+    "fetch": "node scripts/fetch-categories.mjs && node scripts/fetch-listing.mjs",
+    "fetch:detail": "node scripts/fetch-detail.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+  }
+}

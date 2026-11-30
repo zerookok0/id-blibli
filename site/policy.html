@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pusat Bantuan &amp; Ketentuan | Blibli</title>
+<meta name="description" content="Pusat bantuan Blibli: syarat dan ketentuan, kebijakan privasi, pengembalian, pengiriman, pembayaran, garansi, dan kontak layanan pelanggan.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/base.css">
+<script>
+(function(){
+  var K=['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
+         'utm_id','fbclid','ttclid','gclid','adset_id','campaign_id',
+         'sub1','sub2','sub3','sub4','sub5'];
+  function grab(q){var o={},p=(q||'').replace(/^\?/,'').split('&');for(var i=0;i<p.length;i++){
+    var kv=p[i].split('=');if(kv.length<2)continue;try{var k=decodeURIComponent(kv[0]);
+    if(K.indexOf(k)!==-1)o[k]=decodeURIComponent(kv.slice(1).join('='));}catch(e){}}return o;}
+  function load(){try{return JSON.parse(sessionStorage.getItem('bp_utm')||'{}')}catch(e){return {}}}
+  function save(o){try{sessionStorage.setItem('bp_utm',JSON.stringify(o))}catch(e){}
+    try{var d=new Date();d.setTime(d.getTime()+7*864e5);
+    document.cookie='bp_utm='+encodeURIComponent(JSON.stringify(o))+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}catch(e){}}
+  var cur=load(),add=false;
+  var m=grab(location.search); for(var a in m){cur[a]=m[a];add=true}
+  try{var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+    if(n&&n.name){var mm=grab(n.name.split('?')[1]||'');for(var b in mm){cur[b]=mm[b];add=true}}}catch(e){}
+  try{if(document.referrer){var mm2=grab((document.referrer.split('?')[1])||'');
+    for(var c in mm2){if(!cur[c]){cur[c]=mm2[c];add=true}}}}catch(e){}
+  if(add)save(cur);
+  window.__BP_UTM__=cur;
+})();
+</script>
+<style>
+  .policy-lead { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .policy-body .meta { font-size: 11.5px; color: var(--muted-2); margin-bottom: 14px; }
+  .policy-body .box { background: var(--bg-soft); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  .policy-body .box p:last-child { margin-bottom: 0; }
+  .policy-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 10px 0 14px; }
+  .policy-body th, .policy-body td { border-bottom: 1px solid var(--line-2); padding: 8px 6px; text-align: left; vertical-align: top; }
+  .policy-body th { color: var(--ink); background: var(--bg-soft-2); }
+  .policy-body strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<header id="site-header" class="header"></header>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <h1 id="policy-title">Pusat Bantuan Blibli</h1>
+      <p class="policy-lead" id="policy-lead">Semua informasi resmi soal belanja, pembayaran, pengiriman, garansi, dan akun Blibli.</p>
+    </div>
+    <div class="policy">
+      <nav class="policy-nav" id="policy-nav" aria-label="Daftar halaman bantuan"></nav>
+      <article class="policy-body" id="policy-body" aria-live="polite"></article>
+    </div>
+  </div>
+</main>
+<footer id="site-footer" class="footer"></footer>
+<script src="/assets/app.js"></script>
+<script src="/assets/policy.js"></script>
+</body>
+</html>
