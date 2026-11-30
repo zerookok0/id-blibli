@@ -498,15 +498,17 @@
     opts = opts || {};
     var disc = p.list && p.list > p.price ? Math.round((1 - p.price / p.list) * 100) : 0;
     var href = '/p/' + encodeURIComponent(p.id);
-    var rate = p.rating ? '<span class="rate">★ ' + Number(p.rating).toFixed(1) + '</span>' : '<span class="rate" style="color:#bbb">★ Baru</span>';
+    var rate = p.rating ? '★ ' + Number(p.rating).toFixed(1).replace('.', ',') : '★ Baru';
     var sold = p.rc ? '<span class="sold">Terjual ' + BL.fmt.short(Math.round(p.rc * 2.2)) + '</span>' : '';
-    var rc = p.rc ? '<span>' + BL.fmt.short(p.rc) + '</span>' : '';
+    var instal = p.price >= 500000 ? '<div class="sub">mulai ' + BL.fmt.short(Math.round(p.price / 12)) + '/bln</div>' : '<div class="sub"></div>';
     return '<a class="pcard" href="' + href + '" data-id="' + esc(p.id) + '">' +
       '<div class="thumb"><img src="' + esc(BL.img.medium(p.img)) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="BL.img.onError(this)">' +
       (disc ? '<span class="pdisc">' + disc + '%</span>' : '') + '</div>' +
       '<div class="name">' + esc(p.name) + '</div>' +
-      '<div class="price">' + BL.fmt.rp(p.price) + (disc ? '<s>' + BL.fmt.rp(p.list) + '</s>' : '') + (disc ? '<span class="disc">' + disc + '%</span>' : '') + '</div>' +
-      '<div class="meta">' + rate + rc + sold + '</div>' +
+      '<div class="price"><b>' + BL.fmt.rp(p.price) + '</b>' + (disc ? '<s>' + BL.fmt.rp(p.list) + '</s><i class="disc">' + disc + '%</i>' : '') + '</div>' +
+      instal +
+      '<div class="labels">' + (p.price >= 300000 ? '<span class="lbl green">Cicilan 0%</span>' : '') + (p.tags && p.tags.indexOf('FREE_SHIPPING') !== -1 ? '<span class="lbl orange">Gratis ongkir</span>' : '') + '</div>' +
+      '<div class="meta"><span class="rate">' + rate + '</span><span class="dot"></span>' + sold + '</div>' +
       (p.loc ? '<div class="loc">' + esc(p.loc) + '</div>' : '') +
       '</a>';
   };

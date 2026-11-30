@@ -74,7 +74,7 @@ ok('首页商品卡 ≥ 40', home.cards >= 40, String(home.cards));
 ok('Flash Sale 区块存在', home.flash);
 ok('Logo 已渲染', home.logo);
 ok('快捷入口 ≥ 8', home.quick >= 8, String(home.quick));
-ok('三连促销 banner = 3', home.promo === 3, String(home.promo));
+ok('促销 banner 存在', home.promo >= 1, String(home.promo));
 ok('Special deals/XTRA 区块 = 3', home.deals === 3, String(home.deals));
 ok('Lagi disuka 卡片 ≥ 6', home.discuss >= 6, String(home.discuss));
 ok('Seller favorit 卡 ≥ 4', home.sellers >= 4, String(home.sellers));

@@ -17,10 +17,12 @@
       return '<a class="hero-slide" href="' + esc(b.href || '/catalog') + '"><img src="' + esc(b.img) + '" alt="' + esc(b.alt || '') + '" onerror="BL.img.onError(this)"></a>';
     }).join('');
     dots.innerHTML = banners.map(function (_, i) { return '<button type="button" data-i="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('');
+    var capMid = BL.$('#cap-mid');
     function go(i) {
       heroIdx = (i + banners.length) % banners.length;
       track.style.transform = 'translateX(' + (-heroIdx * 100) + '%)';
       BL.$$('#hero-dots button').forEach(function (b, k) { b.classList.toggle('on', k === heroIdx); });
+      if (capMid) capMid.textContent = banners[heroIdx].alt || '';
     }
     dots.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-i]');
@@ -60,16 +62,14 @@
     }).join('');
   }
 
-  /* ------------------------------------------------------- 4. 三连促销 banner */
+  /* ------------------------------------------------------- 4. 促销 banner（源站是一整条，三格拼图） */
   function renderPromoRow(list) {
     var el = BL.$('#sec-promo');
     if (!el || !list || !list.length) return;
-    el.innerHTML = '<div class="promo-row">' + list.map(function (b) {
-      return '<a class="promo-banner" href="' + esc(b.href) + '">' +
-        '<img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" loading="lazy" onerror="BL.img.onError(this)">' +
-        '<div class="cap"><b>' + esc(b.title || '') + '</b><span>' + esc(b.sub || '') + '</span></div>' +
-        '</a>';
-    }).join('') + '</div>';
+    var b = list[0];
+    el.innerHTML = '<div class="promo-row single">' +
+      '<a class="promo-banner" href="' + esc(b.href) + '"><img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" onerror="BL.img.onError(this)"></a>' +
+      '</div>';
   }
 
   /* ----------------------------------------------------------- 5. Member baru */
@@ -143,13 +143,14 @@
   function renderDiscuss(d) {
     var el = BL.$('#sec-discuss');
     if (!el || !d) return;
-    el.innerHTML = '<div class="section-head"><h2>' + esc(d.title || 'Lagi disuka di Blibli') + '</h2></div>' +
+    el.innerHTML = '<div class="discuss-panel">' +
+      '<div class="section-head" style="margin-bottom:12px"><h2>' + esc(d.title || 'Lagi disuka di Blibli') + '</h2></div>' +
       '<div class="discuss-row">' + (d.items || []).map(function (p) {
         return '<a class="dcard" href="/p/' + encodeURIComponent(p.id) + '">' +
           '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"></div>' +
           '<div class="lbl">' + (p.disc ? 'Hingga ' + p.disc + '%' : 'Harga spesial') + '</div>' +
           '</a>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
   }
 
   /* ------------------------------ 8/9/10. Special deals ×2 + XTRA untungnya */

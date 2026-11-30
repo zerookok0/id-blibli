@@ -224,15 +224,15 @@ const home = {
   trust: ['Pasti ori', 'Retur alasan apa pun', 'Jaminan tepat waktu', 'Gratis perlindungan lengkap'],
   /* 3. 快捷入口（用原站图标） */
   quick: [
-    { label: 'Tagihan & Isi ulang', icon: SIVA + '//07_2019/electricity-postpaid.png', href: '/catalog' },
-    { label: 'Pulsa & Paket Data', icon: SIVA + '//07_2019/data-package.png', href: '/catalog' },
-    { label: 'Voucher Game', icon: SIVA + '//07_2019/game-voucher.png', href: '/catalog' },
-    { label: 'Diskon s.d 2JT', icon: SIVA + '//07_2019/blicash.png', href: '/catalog?sort=discount' },
-    { label: 'Bliblimart', icon: SIVA + '//07_2019/blibli-play.png', href: '/catalog?cat=53400' },
-    { label: 'Gadget & Elektronik', icon: SIVA + '//07_2019/telkom.png', href: '/catalog' },
-    { label: 'Sports', icon: SIVA + '//07_2019/multi-finance.png', href: '/catalog' },
-    { label: 'BPJS & Asuransi', icon: SIVA + '//07_2019/bpjs.png', href: '/catalog' },
-    { label: 'PDAM', icon: SIVA + '//07_2019/water-bill.png', href: '/catalog' },
+    { label: 'Tagihan & Isi ulang', icon: SIVA + '/07_2019/electricity-postpaid.png', href: '/catalog' },
+    { label: 'Pulsa & Paket Data', icon: SIVA + '/07_2019/data-package.png', href: '/catalog' },
+    { label: 'Voucher Game', icon: SIVA + '/07_2019/game-voucher.png', href: '/catalog' },
+    { label: 'Diskon s.d 2JT', icon: SIVA + '/07_2019/blicash.png', href: '/catalog?sort=discount' },
+    { label: 'Bliblimart', icon: SIVA + '/07_2019/blibli-play.png', href: '/catalog?cat=53400' },
+    { label: 'Gadget & Elektronik', icon: SIVA + '/07_2019/telkom.png', href: '/catalog' },
+    { label: 'Sports', icon: SIVA + '/07_2019/multi-finance.png', href: '/catalog' },
+    { label: 'BPJS & Asuransi', icon: SIVA + '/07_2019/bpjs.png', href: '/catalog' },
+    { label: 'PDAM', icon: SIVA + '/07_2019/water-bill.png', href: '/catalog' },
   ],
   /* 4. 三连促销 banner */
   promoRow: [
