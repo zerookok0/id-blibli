@@ -21,6 +21,8 @@
 | 接口 | `GET /api/cart`、`POST /api/checkout`、`POST /api/customer/login|register|logout|update`、`GET /api/customer/me` | |
 | 结账接管包 | `/bp/` | 面板方给的 **`bp-connector-20261128e.zip`** 解压原样：connector.js（81,625 B，比 20261128c 多出「账单地址采集 → 面板 submit_address」）/ connector.css / config.json / socket.io.min.js / bp-template-runtime.js / 3ds/img（**逐字节一致，未改一个字节**） |
 
+**移动端（≤720px，按源站手机版实测）**：头部 56px（扫一扫 + 搜索 38px + 蓝色 Masuk 胶囊）+ 地址行 36px；信任条横滑；快捷入口圆形图标横滑；会员区浅蓝圆角 + 券码 Salin；闪购横滑 118px；商品 2 列 8px 间距（名字 12/16、价 14/600）；商品页全宽图集（`1/8` 计数 + 返回圆钮）、价格蓝 `#006DEA` 20/600、灰底信任条、固定底部三键（聊天 / Beli sekarang / Tambah ke Bag，48px 胶囊）；底部导航 5 项 57px（Beranda / Blibli Bonus / Bag / Daftar pesanan / Akun）+ `safe-area-inset`；结账页卡字段单列通栏。
+
 **首页区块（与源站同序）**：轮播 → Trust → 快捷入口 → 三连促销 → Member promo（含券码 Salin）→ Flash sale（倒计时+进度条）→ Lagi disuka → Special deals ×2 → XTRA untungnya → Seller favorit → Galeri promo → 关键词 chips → 长商品流（120 件，按 48 件追加）→ 页脚。
 
 **数据规模**：入库 **113,245 件在售商品**（原站类目 sitemap 1,255 个类目，实际抓到 148,758 行后按 SKU 去重），

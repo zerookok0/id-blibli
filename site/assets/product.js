@@ -226,6 +226,9 @@
     wa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.7c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.3s1 2.7 1.1 2.9c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2c0-.1-.2-.2-.5-.3z"/></svg>',
     fb: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z"/></svg>',
     link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
+    chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.5-4.5A8 8 0 1 1 21 12z"/></svg>',
+    truck: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
   };
 
   function crumbHtml(m) {
@@ -246,7 +249,9 @@
     }).join('');
     var url = location.href;
     return '<div class="gallery">' +
-      '<div class="main"><img id="pdp-main-img" src="' + esc(BL.img.full(main) || PH) + '" alt="' + esc(m.name) + '"></div>' +
+      '<a class="m-back" href="javascript:history.back()" aria-label="Kembali">' + SVG.back + '</a>' +
+      '<div class="main"><img id="pdp-main-img" src="' + esc(BL.img.full(main) || PH) + '" alt="' + esc(m.name) + '">' +
+      '<span class="m-count" id="pdp-count">1/' + m.gallery.length + '</span></div>' +
       (m.gallery.length > 1 ? '<div class="thumbs" id="pdp-thumbs">' + thumbs + '</div>' : '') +
       '<div class="share"><span>Bagikan</span>' +
       '<a href="https://wa.me/?text=' + encodeURIComponent(m.name + ' ' + url) + '" target="_blank" rel="noopener nofollow" aria-label="Bagikan ke WhatsApp">' + SVG.wa + '</a>' +
@@ -259,6 +264,7 @@
   function midHtml(m) {
     var h = '<div class="pdp-mid">';
     h += '<h1 class="pdp-title">' + esc(m.name) + '</h1>';
+    h += mobileTrustHtml(m);
 
     h += '<div class="pdp-price"><span class="cur">Rp</span>' + BL.fmt.num(m.price) + '</div>';
     h += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">' +
@@ -421,6 +427,8 @@
           try { delete img.dataset.fb; } catch (err) { img.dataset.fb = ''; }
           img.src = BL.img.full(m.gallery[i]) || PH;
         }
+        var cnt = document.getElementById('pdp-count');
+        if (cnt) cnt.textContent = (i + 1) + '/' + m.gallery.length;
       });
     }
     var copy = document.getElementById('pdp-copy');
@@ -583,15 +591,47 @@
     if (elCrumb) elCrumb.innerHTML = crumbHtml(m);
     if (!elRoot) return;
     elRoot.setAttribute('aria-busy', 'false');
-    elRoot.innerHTML = '<div class="pdp">' + galleryHtml(m) + midHtml(m) + sideHtml(m) + '</div>' + tabsHtml(m);
+    elRoot.innerHTML = '<div class="pdp">' + galleryHtml(m) + midHtml(m) + sideHtml(m) + '</div>' +
+      tabsHtml(m) + mobileBarHtml(m);
 
     bindGallery(m);
     bindOpts();
     bindQty();
     bindActions();
     bindTabs();
+    bindMobileBar();
     setupSticky(m);
     renderRekomendasi(m);
+  }
+
+  /* 手机端：源站在图集下方的「Disediakan Blibli · Pasti ori · Gratis retur」灰条 */
+  function mobileTrustHtml(m) {
+    return '<div class="m-trust">' +
+      '<span>' + SVG.truck + 'Disediakan Blibli</span><i>·</i>' +
+      '<span>🛡️ Pasti ori</span><i>·</i><span>↩️ Gratis retur 15 hari</span>' +
+      '</div>';
+  }
+
+  /* 手机端：固定底部三键（聊天 / Beli sekarang / Tambah ke Bag），源站高 72 */
+  function mobileBarHtml() {
+    return '<div class="m-bar">' +
+      '<a class="m-chat" href="/policy?slug=contact" aria-label="Chat penjual">' + SVG.chat + '</a>' +
+      '<button class="m-buy" type="button" data-m-act="buy">Beli sekarang</button>' +
+      '<button class="m-cart" type="button" data-m-act="add">Tambah ke Bag</button>' +
+      '</div>';
+  }
+
+  function bindMobileBar() {
+    BL.$$('.m-bar [data-m-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-m-act');
+        var desktop = act === 'add'
+          ? document.querySelector('.pdp-actions .btn:not(.ghost)')
+          : document.querySelector('.pdp-actions .btn.ghost');
+        if (desktop) desktop.click();
+        else BL.toast(act === 'add' ? 'Ditambahkan ke keranjang' : 'Lanjut ke pembayaran');
+      });
+    });
   }
 
   function renderEmpty(title, sub) {

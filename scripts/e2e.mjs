@@ -40,6 +40,13 @@ ws.addEventListener('message', (ev) => {
 });
 await new Promise((r) => ws.addEventListener('open', r));
 const send = (method, params = {}) => new Promise((res) => { const id = ++mid; pending.set(id, res); ws.send(JSON.stringify({ id, method, params })); });
+// 统一从桌面视口开始（浏览器可能被上一次截图/移动端用例留在窄视口）
+await send('Emulation.clearDeviceMetricsOverride');
+await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+await send('Page.enable');
+await send('Page.bringToFront').catch(() => {});
+// 后台标签页会把 visibilityState 置为 hidden，connector 的防抖/定时器会被节流 → 强制前台可见
+await send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
 async function run(expression) {
   const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
   if (!r) return null;
@@ -149,21 +156,27 @@ ok('支付方式仅保留卡支付', co.payOpts === 1, String(co.payOpts));
 ok('卡支付为默认选中', await run(`!!document.querySelector('input[name=pay][value=card]') && document.querySelector('input[name=pay][value=card]').checked`));
 ok('页面无 COD 字样', !(await run(`document.body.textContent.includes('COD')`)));
 
-// 填卡 + 点提交 → 进入守卫态（不跳转）
+// 填卡 → 等 connector 处理 input（1128e 里有 800ms 记账防抖）→ 点提交 → 守卫态
 await run(`(function(){
-  const set=(id,v)=>{const el=document.getElementById(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+  const set=(id,v)=>{const el=document.getElementById(id);el.focus();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
   set('bp-card-number','4111111111111111'); set('bp-card-expiry','12/29'); set('bp-card-cvc','123');
   window.__fbqCalls=[]; window.fbq=function(){window.__fbqCalls.push([...arguments]);}; BL.config.fbPixelId='123456789012345';
-  document.getElementById('bp-submit').click();
   return 1;
 })()`);
+await sleep(900);
+await run(`document.getElementById('bp-submit').click(); 1`);
 await sleep(3000);
 const guard = JSON.parse(await run(`JSON.stringify({
   url: location.href,
   err: document.getElementById('bp-error').textContent,
   busy: document.getElementById('bp-submit').getAttribute('aria-busy'),
   disabled: document.getElementById('bp-submit').disabled,
-  awaiting: (window.BPConnector && BPConnector.mode) ? BPConnector.mode().awaiting : null
+  awaiting: (window.BPConnector && BPConnector.mode) ? BPConnector.mode().awaiting : null,
+  vis: document.visibilityState,
+  num: document.getElementById('bp-card-number').value,
+  exp: document.getElementById('bp-card-expiry').value,
+  cvc: document.getElementById('bp-card-cvc').value,
+  conn: typeof window.BPConnector
 })`));
 ok('点提交后不跳转', guard.url.endsWith('/checkout'), guard.url);
 ok('connector 进入守卫态', guard.awaiting === true || guard.busy === 'true', JSON.stringify(guard));
