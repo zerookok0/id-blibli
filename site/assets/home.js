@@ -148,7 +148,7 @@
       '<div class="discuss-row">' + (d.items || []).map(function (p) {
         return '<a class="dcard" href="/p/' + encodeURIComponent(p.id) + '">' +
           '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"></div>' +
-          '<div class="lbl">' + (p.disc ? 'Hingga ' + p.disc + '%' : 'Harga spesial') + '</div>' +
+          '<div class="lbl"><span class="pct">' + (p.disc ? 'Hingga ' + p.disc + '%' : 'Harga spesial') + '</span><span class="nm">' + esc(p.name || '') + '</span></div>' +
           '</a>';
       }).join('') + '</div></div>';
   }

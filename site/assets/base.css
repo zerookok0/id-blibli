@@ -89,6 +89,9 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 .search-sug .p { margin-left: auto; font-weight: 700; color: var(--blue); }
 
 .header-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.m-scan { display: none; width: 40px; height: 40px; border: 0; background: transparent; color: var(--ink); place-items: center; flex: none; }
+.m-address { display: none; }
+.header-actions .m-login { display: none; }
 .icon-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; color: var(--ink-2); }
 .icon-btn:hover { background: var(--bg-soft); }
 .icon-btn .dot { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid #fff; }
@@ -226,7 +229,10 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 .dcard { flex: none; width: 168px; display: block; }
 .dcard .th { aspect-ratio: 1; background: #fff; border-radius: 8px; display: grid; place-items: center; overflow: hidden; }
 .dcard .th img { width: 100%; height: 100%; object-fit: contain; }
-.dcard .lbl { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 6px; text-align: center; }
+.dcard .lbl { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.dcard .lbl .pct { color: var(--red); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.dcard .lbl .pct::before { content: ''; width: 12px; height: 12px; background: no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e01b30' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.dcard .lbl .nm { color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Special deals 行：1 个 promo 方块 + 5 张商品卡 */
 .deals-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
@@ -547,34 +553,109 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
   .seller-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar { display: none; }
-  .header-main { height: 60px; gap: 10px; }
-  .logo img { height: 26px; }
+  .logo { display: none; }
+  .m-scan { display: grid; }
+  .header-main { height: 56px; gap: 8px; padding: 0; }
+  .header-main .search { max-width: none; }
+  .header-main .search form { height: 38px; padding: 3px 3px 3px 10px; }
+  .header-main .search .go { width: 32px; height: 32px; }
   .header-nav { display: none; }
+  .m-address { display: block; padding: 0 0 10px; font-size: 14px; color: var(--ink); }
+  .m-address a { display: inline-flex; align-items: center; gap: 4px; }
+  .header-actions .bell { display: none; }
+  .header-actions .btn-auth { display: none; }
+  .header-actions .btn-auth.solid { display: none; }
+  .header-actions .icon-btn.cart { display: none; }
+  .header-actions { gap: 6px; }
+  .header-actions .header-user { padding: 2px; }
+  .header-actions .header-user span:last-child { display: none; }
+  .header-actions .icon-btn.cart { width: 38px; height: 38px; }
+  .header-actions .m-login { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; }
   .listing { grid-template-columns: 1fr; }
   .filters { position: fixed; inset: 0 auto 0 0; width: 84vw; max-width: 330px; background: #fff; z-index: 1000; padding: 14px; overflow: auto; transform: translateX(-102%); transition: transform .25s; box-shadow: var(--shadow-pop); display: block; }
   .filters.open { transform: none; }
-  .mfilter-btn { display: inline-flex; position: sticky; top: 62px; z-index: 30; margin: 8px 0; }
+  .mfilter-btn { display: inline-flex; position: sticky; top: 96px; z-index: 30; margin: 8px 0; }
   .policy { grid-template-columns: 1fr; }
   .policy-nav { position: static; display: flex; overflow: auto; }
   .policy-nav a { white-space: nowrap; border-bottom: 0; border-right: 1px solid var(--line-2); }
   .footer-cols { grid-template-columns: 1fr 1fr; }
-  .mtab { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; background: #fff; border-top: 1px solid var(--line); z-index: 850; }
-  .mtab a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; color: var(--muted); }
+  .mtab { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 57px; background: #fff; border-top: 1px solid var(--line); z-index: 850; padding-bottom: env(safe-area-inset-bottom); }
+  .mtab a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; line-height: 12px; color: var(--muted); }
   .mtab a.on { color: var(--blue); }
-  .mtab a .b { position: relative; }
+  .mtab a .b { position: relative; display: inline-flex; }
   .mtab a .cnt { position: absolute; top: -6px; right: -10px; background: var(--red); color: #fff; font-size: 9px; border-radius: 8px; padding: 0 4px; }
-  body { padding-bottom: 56px; }
-  .sticky-buy { bottom: 56px; }
+  body { padding-bottom: 57px; }
+  .sticky-buy { bottom: 57px; }
 }
 
 @media (max-width: 720px) {
-  .wrap { width: calc(100% - 20px); }
+  .wrap { width: calc(100% - 32px); }
   .grid-products, .grid-products.g5, .grid-products.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .flash-body { grid-template-columns: repeat(3, 1fr); }
+
+  /* 手机端商品卡：源站 2 列、名字 12/500、价 14/600 */
+  .pcard .name { font-size: 12px; line-height: 16px; height: 32px; margin: 4px 6px 0; }
+  .pcard .price { font-size: 14px; margin: 3px 6px 0; gap: 4px; }
+  .pcard .price s { font-size: 11px; }
+  .pcard .price .disc { font-size: 11px; }
+  .pcard .sub, .pcard .labels { display: none; }
+  .pcard .meta { font-size: 11px; margin: 3px 6px 0; }
+  .pcard .loc { font-size: 11px; margin: 2px 6px 0; }
+  .pcard .pdisc { font-size: 10px; top: 6px; left: 6px; }
+
+  .section { padding: 16px 0 0; }
+  .section-head { margin-bottom: 12px; }
+  .section-head h2 { font-size: 20px; font-weight: 700; line-height: 24px; }
+  .section-head .more { font-size: 13px; }
+
+  /* header / hero */
+  .hero { padding: 8px 0 0; }
+  .hero-slide { aspect-ratio: 2000 / 760; }
+  .hero-cap { gap: 8px; font-size: 11px; padding: 6px 2px 0; }
+  .hero-cap .cap-mid { font-size: 11px; padding: 1px 8px; }
+  .hero-nav button { width: 26px; height: 26px; font-size: 15px; }
+  .trust { gap: 18px; padding: 12px 0 10px; font-size: 13px; flex-wrap: nowrap; overflow: auto; justify-content: flex-start; }
+  .trust::-webkit-scrollbar { display: none; }
+  .trust div { flex: none; font-size: 13px; }
+  .quick-box { background: none; box-shadow: none; padding: 0; }
+  .quick { gap: 4px; }
+  .quick a { flex-direction: column; gap: 6px; padding: 4px 2px; width: 76px; text-align: center; white-space: normal; }
+  .quick a .tile, .quick a .tile-img { width: 52px; height: 52px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(25,34,42,.12); font-size: 24px; }
+  .quick a span:last-child { font-size: 10px; line-height: 14px; font-weight: 500; color: var(--ink); }
+  .quick-arrow { display: none; }
+
+  /* 会员 / 闪购 / 横滑卡 */
+  .member-panel { padding: 14px; border-radius: 14px; }
+  .member-panel .head h2 { font-size: 18px; font-weight: 700; line-height: 24px; }
+  .member-panel .head .more { font-size: 14px; font-weight: 600; }
+  .member-panel .gift .cb { font-size: 20px; }
+  .member-panel .gift .cb b { font-size: 26px; }
+  .member-panel .row { gap: 8px; }
+  .mcard { width: 124px; }
+  .flash-item { width: 118px; padding: 8px 6px; }
+  .flash-item .pr { font-size: 13px; }
+  .flash-head { gap: 8px; padding: 10px 12px; }
+  .flash-head .t { font-size: 16px; }
+  .flash-head .note { display: none; }
+  .flash-head .more { font-size: 12px; }
+  .flash-timer { font-size: 12px; }
+  .dcard { width: 124px; }
+  .discuss-panel { padding: 12px; }
+
+  /* 区块栅格 */
+  .deals-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .promo-tile { display: none; }
+  .seller-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .scard { padding: 8px; }
+  .gallery-grid { grid-template-columns: 1fr; gap: 8px; }
+  .gallery-grid img { aspect-ratio: 2000 / 640; }
+  .chips { gap: 6px; }
+  .chip-key { padding: 6px 12px; font-size: 12px; }
+
+  /* PDP / 购物车 / 结账 */
   .pdp { grid-template-columns: 1fr; gap: 14px; }
   .gallery .main { aspect-ratio: 1; }
-  .pdp-title { font-size: 17px; }
-  .pdp-price { font-size: 24px; }
+  .pdp-title { font-size: 16px; line-height: 22px; }
+  .pdp-price { font-size: 22px; }
   .cart-row { grid-template-columns: 72px 1fr 40px; grid-template-areas: 'img nm rm' 'img pr rm' 'img qty rm'; row-gap: 6px; }
   .cart-row img { width: 72px; height: 72px; grid-area: img; }
   .cart-row .nm { grid-area: nm; }
@@ -583,16 +664,7 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
   .cart-row .rm { grid-area: rm; align-self: start; }
   .card-fields { grid-template-columns: 1fr 1fr; }
   .card-fields input:nth-child(1) { grid-column: 1 / -1; }
-  .member-strip { grid-template-columns: 1fr; }
-  .trust { grid-template-columns: 1fr 1fr; }
   .auth-card { padding: 20px; }
-  .section { padding: 14px 0; }
-  .hero-slide { aspect-ratio: 2000 / 760; }
-  .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .deals-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .promo-tile { display: none; }
-  .seller-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gallery-grid { grid-template-columns: 1fr; }
   .pdp-actions .btn { flex: 1; }
   .sticky-buy .in { height: 60px; }
 }

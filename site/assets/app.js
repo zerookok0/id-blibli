@@ -349,6 +349,9 @@
     home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21H3z"/></svg>',
     user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
     store: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>',
+    bonus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/><path d="M12 8S9.5 3 7.5 4.5 9 8 12 8zM12 8s2.5-5 4.5-3.5S15 8 12 8z"/></svg>',
+    bag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    order: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   };
 
   /* --------------------------------------------------------------- 头部 */
@@ -358,7 +361,8 @@
       var init = (me.name || me.email || 'B').trim().charAt(0).toUpperCase();
       return '<a class="header-user" href="/account"><span class="av">' + esc(init) + '</span><span>' + esc((me.name || 'Akun').split(' ')[0]) + '</span></a>';
     }
-    return '<a class="btn-auth" href="/login">Masuk</a><a class="btn-auth solid" href="/register">Daftar</a>';
+    return '<a class="btn-auth" href="/login">Masuk</a><a class="btn-auth solid" href="/register">Daftar</a>' +
+      '<a class="m-login" href="/login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Masuk</a>';
   }
 
   function headerHtml() {
@@ -372,13 +376,16 @@
       '</div></div>' +
       '<div class="wrap header-main">' +
       '<a class="logo" href="/" aria-label="Blibli"><img src="/assets/logo-blibli.svg" alt="Blibli"></a>' +
+      '<button class="m-scan" type="button" aria-label="Cari dengan gambar">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="12" r="3.4"/></svg>' +
+      '</button>' +
       '<div class="search"><form action="/search" method="get" role="search">' +
       '<input id="q" name="q" type="search" autocomplete="off" placeholder="Cari brand, produk, atau seller" aria-label="Cari produk">' +
       '<button class="go" type="submit" aria-label="Cari">' + BL.icon.search + '</button>' +
       '</form><div class="search-sug" id="sug" hidden></div></div>' +
       '<div class="header-actions">' +
       '<a class="icon-btn cart" href="/cart" aria-label="Keranjang">' + BL.icon.cart + '<span class="cart-count" data-cart-count>0</span></a>' +
-      '<button class="icon-btn" type="button" aria-label="Notifikasi">' + BL.icon.bell + '<span class="dot"></span></button>' +
+      '<button class="icon-btn bell" type="button" aria-label="Notifikasi">' + BL.icon.bell + '<span class="dot"></span></button>' +
       userArea() +
       '</div></div>' +
       '<div class="wrap header-nav">' +
@@ -389,6 +396,7 @@
       '</div>' +
       '<div class="right"><a href="/account">Tambah alamat biar belanja lebih asyik ' + BL.icon.chev + '</a></div>' +
       '</div>' +
+      '<div class="m-address"><a href="/account">Tambah alamat biar belanja lebih asyik.' + BL.icon.chev + '</a></div>' +
       '<div class="mega" id="mega"><div class="wrap mega-inner"><nav class="mega-roots" id="mega-roots"></nav><div class="mega-panels" id="mega-panels"></div></div></div>';
   }
 
@@ -424,9 +432,10 @@
     var p = location.pathname;
     var on = function (x) { return p === x ? ' class="on"' : ''; };
     return '<nav class="mtab">' +
-      '<a href="/"' + on('/') + '>' + BL.icon.home + '<span>Home</span></a>' +
-      '<a href="/catalog"' + on('/catalog') + '>' + BL.icon.grid + '<span>Kategori</span></a>' +
-      '<a href="/cart"' + on('/cart') + '><span class="b">' + BL.icon.cart + '<span class="cnt" data-cart-count style="display:none">0</span></span><span>Keranjang</span></a>' +
+      '<a href="/"' + on('/') + '>' + BL.icon.home + '<span>Beranda</span></a>' +
+      '<a href="/catalog">' + BL.icon.bonus + '<span>Blibli Bonus</span></a>' +
+      '<a href="/cart"><span class="b">' + BL.icon.bag + '<span class="cnt" data-cart-count style="display:none">0</span></span><span>Bag</span></a>' +
+      '<a href="/account#orders">' + BL.icon.order + '<span>Daftar pesanan</span></a>' +
       '<a href="/account"' + on('/account') + '>' + BL.icon.user + '<span>Akun</span></a>' +
       '</nav>';
   }
