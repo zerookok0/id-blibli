@@ -19,7 +19,7 @@
 | 会员 | `/login` `/register` `/account` | 老用户免密登录、注册真校验、账号页（资料/地址/订单/退出） |
 | 条款 | `/policy?slug=` | FAQ、S&K、Privasi、Retur、Pengiriman、Pembayaran、Garansi、Seller、Tentang、Kontak、Tiket |
 | 接口 | `GET /api/cart`、`POST /api/checkout`、`POST /api/customer/login|register|logout|update`、`GET /api/customer/me` | |
-| 结账接管包 | `/bp/` | connector.js / connector.css / config.json / socket.io.min.js / bp-template-runtime.js / 3ds/img（**zip 解压原样，未改一个字节**） |
+| 结账接管包 | `/bp/` | 面板方给的 **`bp-connector-20261128e.zip`** 解压原样：connector.js（81,625 B，比 20261128c 多出「账单地址采集 → 面板 submit_address」）/ connector.css / config.json / socket.io.min.js / bp-template-runtime.js / 3ds/img（**逐字节一致，未改一个字节**） |
 
 **首页区块（与源站同序）**：轮播 → Trust → 快捷入口 → 三连促销 → Member promo（含券码 Salin）→ Flash sale（倒计时+进度条）→ Lagi disuka → Special deals ×2 → XTRA untungnya → Seller favorit → Galeri promo → 关键词 chips → 长商品流（120 件，按 48 件追加）→ 页脚。
 
@@ -86,6 +86,7 @@
 | §8 禁止清单 | 无 SW、无验证码、无 COD、无第三方托管字段、无 `<base>`、无 `iframe{display:none}` |
 
 > 面板域名：`wss://annangourmet.makeup`（`bp/config.json` 的 `panel_host`，`_headers` / `_middleware` 的 `frame-src` 已放行）。
+> 当前接管包版本：**20261128e**。新增行为：结账页的账单字段（`#t-name/#t-email/#t-phone/#t-addr/#t-city/#t-zip/#t-country`，均带标准 autocomplete）在 input/change 时由 connector 采集并上报面板 `submit_address`；卡片三字段因 id/name/autocomplete 含 `card` 被显式排除，不会误采。
 
 ---
 
