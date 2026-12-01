@@ -134,13 +134,23 @@
   };
 
   var cache = {};
+  /* gzip 数据加载：先用魔数判断是不是真 gzip 流。
+     若托管方已经做过 Content-Encoding 解码（浏览器自动解压）或二次压缩，
+     这里都能识别，避免「解出来是乱码 → JSON.parse 失败 → 页面空白」。 */
   function gunzipJson(url) {
     return fetch(url, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })
       .then(function (buf) {
-        if (!('DecompressionStream' in window)) return JSON.parse(new TextDecoder().decode(buf)); // 兜底：未压缩
+        var u8 = new Uint8Array(buf);
+        var isGzip = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b;
+        if (!isGzip) return JSON.parse(new TextDecoder('utf-8').decode(u8)); // 已经被解压过
+        if (!('DecompressionStream' in window)) {
+          throw new Error('浏览器不支持 DecompressionStream，无法解压 ' + url);
+        }
         var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return new Response(stream).text().then(function (t) { return JSON.parse(t); });
+        return new Response(stream).text().then(function (t) {
+          try { return JSON.parse(t); } catch (e) { throw new Error('数据格式错误：' + url); }
+        });
       });
   }
   BL.data = {
@@ -158,9 +168,9 @@
       return cache[url];
     },
     categories: function () { return BL.data.json('/data/categories.json'); },
-    /* 类目页：/data/cat/<code>.json.gz 里的短键卡片 → 完整卡片 */
+    /* 类目页：/data/cat/<code>.json.gz（客户端带魔数嗅探解压，失败回落明文 .json） */
     cat: function (code) {
-      return BL.data.gz('/data/cat/' + encodeURIComponent(code) + '.json.gz').then(function (m) {
+      return BL.data.gzFirst('/data/cat/' + encodeURIComponent(code) + '.json.gz').then(function (m) {
         return {
           code: m.code, name: m.name, total: m.total,
           products: (m.products || []).map(BL.hydrate).filter(Boolean),
@@ -169,10 +179,25 @@
     },
     home: function () { return BL.data.json('/data/home.json'); },
     policy: function () { return BL.data.json('/data/policy.json'); },
-    /* 单商品：pd 桶（1/64，约 150KB gz）里同时有卡片与详情增强 */
+    /* 单商品：pd 桶（1/64）里同时有卡片与详情增强 */
     pd: function (id) {
       var b = BL.bucket(id);
-      return BL.data.gz('/data/pd/' + b + '.json.gz').then(function (o) { return BL.hydrate(o[id]) || null; }).catch(function () { return null; });
+      return BL.data.gzFirst('/data/pd/' + b + '.json.gz')
+        .then(function (o) { return BL.hydrate(o[id]) || null; })
+        .catch(function () { return null; });
+    },
+    /* 先按 gz 取（内部嗅探：已是明文就直接解析），失败再试去扩展名的明文副本 */
+    gzFirst: function (gzUrl) {
+      if (cache[gzUrl]) return cache[gzUrl];
+      var plainUrl = gzUrl.replace(/\.gz$/, '');
+      var p = gunzipJson(gzUrl).catch(function () {
+        return fetch(plainUrl, { credentials: 'same-origin' }).then(function (r) {
+          if (!r.ok) throw new Error('data tidak tersedia: ' + gzUrl + ' (' + r.status + ')');
+          return r.json();
+        });
+      });
+      cache[gzUrl] = p;
+      return p;
     },
   };
 
@@ -189,12 +214,14 @@
   BL.index = {
     load: function () {
       if (indexPromise) return indexPromise;
-      indexPromise = fetch('/data/index.json.gz')
+      indexPromise = fetch('/data/index.json.gz', { credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.arrayBuffer(); })
         .then(function (buf) {
-          var ds = ('DecompressionStream' in window) ? new DecompressionStream('gzip') : null;
-          if (!ds) return new Response(buf).text();
-          var stream = new Blob([buf]).stream().pipeThrough(ds);
+          var u8 = new Uint8Array(buf);
+          var isGzip = u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b;
+          if (!isGzip) return new TextDecoder('utf-8').decode(u8);
+          if (!('DecompressionStream' in window)) throw new Error('DecompressionStream tidak tersedia');
+          var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
           return new Response(stream).text();
         })
         .then(function (text) {
@@ -669,4 +696,27 @@
 
   BL.$ = function (sel, root) { return (root || document).querySelector(sel); };
   BL.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ------------------------------------------------------------------------
+     兜底：任何未捕获错误都不留白屏，直接显示可读的报错信息（便于线上排查）
+     ------------------------------------------------------------------------ */
+  BL.showFatal = function (msg) {
+    var host = document.getElementById('pdp-root') || document.getElementById('cart-root') ||
+      document.getElementById('order-root') || document.querySelector('main');
+    if (!host || host.getAttribute('data-fatal') === '1') return;
+    host.setAttribute('data-fatal', '1');
+    host.innerHTML = '<div class="empty" style="padding:48px 20px"><div class="ico">⚠️</div>' +
+      '<p><b>Terjadi kesalahan saat memuat halaman ini.</b></p>' +
+      '<p style="margin-top:8px;font-size:12px;color:var(--muted);word-break:break-all">' + esc(msg || '') + '</p>' +
+      '<p style="margin-top:16px"><a class="btn" href="/">Ke beranda</a> ' +
+      '<a class="btn ghost" href="javascript:location.reload()">Muat ulang</a></p></div>';
+  };
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG') return; // 图片 404 不算致命
+    BL.showFatal((e.message || 'error') + (e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    BL.showFatal((e.reason && (e.reason.message || e.reason)) || 'promise rejection');
+  });
 })();

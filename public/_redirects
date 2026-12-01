@@ -1,10 +1,11 @@
-# Cloudflare Pages 路由补充（静态站默认已满足，这里只做兜底）
+# Cloudflare Pages 路由（静态站原生 200 改写，不依赖 Functions；Functions 也保留一份）
+/p/*        /product.html    200
+/order/*    /order.html      200
 /catalog    /catalog.html    200
 /search     /search.html     200
 /cart       /cart.html       200
-/product    /product.html    200
+/checkout   /checkout.html   200
 /login      /login.html      200
 /register   /register.html   200
 /account    /account.html    200
 /policy     /policy.html     200
-/order      /order.html      200

@@ -21,7 +21,10 @@
     var capMid = BL.$('#cap-mid');
     function go(i) {
       heroIdx = (i + banners.length) % banners.length;
-      track.style.transform = 'translateX(' + (-heroIdx * 100) + '%)';
+      var step = 0;
+      if (track.children.length > 1) step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+      else if (track.children[0]) step = track.children[0].getBoundingClientRect().width;
+      track.style.transform = 'translateX(' + (-heroIdx * step) + 'px)';
       BL.$$('#hero-dots button').forEach(function (b, k) { b.classList.toggle('on', k === heroIdx); });
       if (capMid) capMid.textContent = banners[heroIdx].alt || '';
     }

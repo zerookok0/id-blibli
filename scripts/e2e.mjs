@@ -96,6 +96,36 @@ ok('关键词 chips ≥ 8', home.keys >= 8, String(home.keys));
 ok('长商品流首屏 ≥ 40', home.feed >= 40, String(home.feed));
 ok('巨型菜单类目 ≥ 8', home.navCats >= 8, String(home.navCats));
 
+// 首页每个板块的商品链接都必须能点开（回归「点进去空白」）
+const sections = JSON.parse(await run(`JSON.stringify({
+  member: [...document.querySelectorAll('.mcard')].map(function(a){return a.getAttribute('href');}),
+  flash: [...document.querySelectorAll('.flash-item')].map(function(a){return a.getAttribute('href');}),
+  discuss: [...document.querySelectorAll('.dcard')].map(function(a){return a.getAttribute('href');}),
+  deals: [...document.querySelectorAll('.deals-row .pcard')].map(function(a){return a.getAttribute('href');}),
+  sellers: [...document.querySelectorAll('.scard')].map(function(a){return a.getAttribute('href');}),
+  feed: [...document.querySelectorAll('#feed-grid .pcard')].map(function(a){return a.getAttribute('href');})
+})`));
+const samples = [];
+for (const k of Object.keys(sections)) {
+  const arr = (sections[k] || []).filter(Boolean);
+  if (arr[0]) samples.push([k, arr[0]]);
+  if (arr[1]) samples.push([k, arr[1]]);
+}
+let linkBad = [];
+for (const [k, href] of samples) {
+  await goto(BASE + href, 5500);
+  const st = JSON.parse(await run(`JSON.stringify({
+    pdp: !!document.querySelector('.pdp-title'),
+    title: (document.querySelector('.pdp-title')||{}).textContent || '',
+    price: (document.querySelector('.pdp-price')||{}).textContent || '',
+    skel: document.querySelectorAll('.sk').length,
+    fatal: !!document.querySelector('[data-fatal]')
+  })`));
+  if (!st.pdp || st.title.length < 4 || !/Rp/.test(st.price) || st.fatal) linkBad.push(k + ' ' + href + ' ' + JSON.stringify(st));
+}
+ok('首页各板块商品链接全部可点开(' + samples.length + '个)', linkBad.length === 0, linkBad.slice(0, 4).join(' | '));
+await goto(BASE + '/', 6000);
+
 console.log('\n[e2e] 商品页');
 const firstHref = await run(`(function(){var el=document.querySelector('#sec-terlaris .pcard')||document.querySelector('.grid-products .pcard');return el?el.getAttribute('href'):null})()`);
 ok('卡片有链接', !!firstHref, String(firstHref));
@@ -260,6 +290,64 @@ for (const p of ['/', '/catalog?cat=53203', '/p/' + String(await run(`'BUM-60037
   const m = JSON.parse(await run(`JSON.stringify({sw: document.documentElement.scrollWidth, iw: window.innerWidth, tab: !!document.querySelector('.mtab')})`));
   ok(p + ' 无横向溢出', m.sw <= m.iw + 1, `scrollWidth=${m.sw} innerWidth=${m.iw}`);
 }
+// 手机端细节断言（源站对齐项）
+await goto(BASE + '/', 8000);
+const mHero = JSON.parse(await run(`(function(){
+  var t=document.getElementById('hero-track'); var s=t.children;
+  var step = s[1] ? Math.round(s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left) : 0;
+  return JSON.stringify({ w: Math.round(s[0].getBoundingClientRect().width), vw: innerWidth, step: step, gap: getComputedStyle(t).gap });
+})()`));
+ok('手机端轮播露出邻图（peek）', mHero.w < mHero.vw - 20, `${mHero.w} / ${mHero.vw}`);
+ok('手机端轮播步进 = 卡宽 + 间距', mHero.step >= mHero.w, `${mHero.step} vs ${mHero.w}`);
+const mDots = await run(`(async function(){
+  var d=document.querySelectorAll('#hero-dots button');
+  if (d[1]) { d[1].click(); await new Promise(function(r){setTimeout(r,700);}); }
+  var t=document.getElementById('hero-track'); var s=t.children;
+  var step=s[1]?Math.round(s[1].getBoundingClientRect().left-s[0].getBoundingClientRect().left):0;
+  return t.style.transform + '|' + (-step) + '|' + (document.getElementById('cap-mid')||{}).textContent;
+})()`);
+const [mT, mExp, mCap] = String(mDots).split('|');
+ok('手机端圆点切换位移正确', Math.abs(Number(String(mT).replace(/[^\d.-]/g, '')) - Number(mExp)) <= 2, `${mT} vs ${mExp}`);
+ok('轮播副标题随切换更新', !!mCap && mCap.length > 2, String(mCap));
+
+await goto(BASE + '/catalog?cat=53203', 8000);
+const mCat = JSON.parse(await run(`JSON.stringify({
+  q: !!document.getElementById('cat-q'),
+  qVis: (function(){var e=document.getElementById('cat-search');return e?getComputedStyle(e).display:null;})(),
+  apply: (document.getElementById('f-apply')||{}).textContent || '',
+  filtersPos: (function(){var e=document.getElementById('filters');return e?getComputedStyle(e).position:null;})()
+})`));
+ok('手机端类目内有搜索框', mCat.q && mCat.qVis !== 'none', JSON.stringify(mCat.qVis));
+ok('筛选为底部 sheet', mCat.filtersPos === 'fixed', String(mCat.filtersPos));
+ok('Terapkan 按钮带结果计数', /Terapkan\s*·\s*[\d.]+ produk/.test(mCat.apply), mCat.apply);
+await run(`(function(){var q=document.getElementById('cat-q'); q.value='betadine'; q.dispatchEvent(new Event('input',{bubbles:true})); return 1;})()`);
+await sleep(1500);
+const mSearch = JSON.parse(await run(`JSON.stringify({
+  url: location.search, n: document.querySelectorAll('#grid .pcard').length,
+  first: (document.querySelector('#grid .pcard .name')||{}).textContent || '',
+  apply: (document.getElementById('f-apply')||{}).textContent || ''
+})`));
+ok('类目内搜索只改 q 参数', /q=betadine/.test(mSearch.url) && /cat=53203/.test(mSearch.url), mSearch.url);
+ok('类目内搜索有真实结果', mSearch.n > 0 && /betadine/i.test(mSearch.first), `${mSearch.n} / ${mSearch.first}`);
+ok('筛选计数随搜索更新', /Terapkan\s*·\s*[\d.]+ produk/.test(mSearch.apply) && !/150/.test(mSearch.apply), mSearch.apply);
+
+await goto(BASE + '/p/BUM-60037-00005', 8000);
+const mPdp = JSON.parse(await run(`JSON.stringify({
+  pill: (document.getElementById('pdp-ratingpill')||{}).textContent || '',
+  ship: (document.getElementById('pdp-ship')||{}).textContent || '',
+  voucher: (document.querySelector('.voucher-block')||{}).textContent || '',
+  trust: (function(){var e=document.querySelector('.m-trust');return e?getComputedStyle(e).display:null;})(),
+  bar: (function(){var e=document.querySelector('.m-bar');return e?getComputedStyle(e).display:null;})(),
+  barBtns: [...document.querySelectorAll('.m-bar button, .m-bar a')].map(function(b){return b.textContent.trim();}),
+  desktopActions: (function(){var e=document.querySelector('.pdp-actions');return e?getComputedStyle(e).display:null;})()
+})`));
+ok('商品页评分 pill', /★/.test(mPdp.pill) && /\(\d/.test(mPdp.pill), mPdp.pill);
+ok('商品页配送地点行', /cek pengiriman/i.test(mPdp.ship), mPdp.ship.slice(0, 40));
+ok('商品页优惠券区块', /Pakai voucher/i.test(mPdp.voucher), mPdp.voucher.slice(0, 30));
+ok('商品页信任条可见', mPdp.trust === 'flex', String(mPdp.trust));
+ok('商品页底部三键', mPdp.bar === 'flex' && mPdp.barBtns.length === 3, `${mPdp.bar} / ${mPdp.barBtns.join(',')}`);
+ok('手机端隐藏桌面两枚按钮', mPdp.desktopActions === 'none', String(mPdp.desktopActions));
+
 await send('Emulation.clearDeviceMetricsOverride');
 
 console.log(`\n[e2e] pass=${pass} fail=${fail}`);

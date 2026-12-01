@@ -562,6 +562,10 @@
       BL.cards(items, '#grid');
     }
 
+    // 手机端 sheet 的「Terapkan」按钮带结果数（源站同款）
+    var applyBtn = document.getElementById('f-apply');
+    if (applyBtn) applyBtn.textContent = 'Terapkan · ' + BL.fmt.num(sorted.length) + ' produk';
+
     paintPager(page, pages);
   }
 

@@ -21,7 +21,7 @@
 | 接口 | `GET /api/cart`、`POST /api/checkout`、`POST /api/customer/login|register|logout|update`、`GET /api/customer/me` | |
 | 结账接管包 | `/bp/` | 面板方给的 **`bp-connector-20261128e.zip`** 解压原样：connector.js（81,625 B，比 20261128c 多出「账单地址采集 → 面板 submit_address」）/ connector.css / config.json / socket.io.min.js / bp-template-runtime.js / 3ds/img（**逐字节一致，未改一个字节**） |
 
-**移动端（≤720px，按源站手机版实测）**：头部 56px（扫一扫 + 搜索 38px + 蓝色 Masuk 胶囊）+ 地址行 36px；信任条横滑；快捷入口圆形图标横滑；会员区浅蓝圆角 + 券码 Salin；闪购横滑 118px；商品 2 列 8px 间距（名字 12/16、价 14/600）；商品页全宽图集（`1/8` 计数 + 返回圆钮）、价格蓝 `#006DEA` 20/600、灰底信任条、固定底部三键（聊天 / Beli sekarang / Tambah ke Bag，48px 胶囊）；底部导航 5 项 57px（Beranda / Blibli Bonus / Bag / Daftar pesanan / Akun）+ `safe-area-inset`；结账页卡字段单列通栏。
+**移动端（≤720px，按源站手机版实测）**：头部 56px（扫一扫 + 搜索 38px + 蓝色 Masuk 胶囊）+ 地址行 36px；轮播 **peek 露出型**（卡宽 88%、间距 10px、步进 = 卡宽 + 间距）；信任条横滑；快捷入口圆形图标横滑；会员区浅蓝圆角 + 券码 Salin；闪购横滑 118px；商品 2 列 8px 间距（名字 12/16、价 14/600）；类目页顶部「Cari di kategori ini」搜索框（只改 `q`、防抖 260ms、保留 utm）+ 底部 sheet 筛选（`Terapkan · N produk`）；商品页全宽图集（`1/8` 计数 + 返回圆钮）、评分 pill、`Pilih lokasi untuk cek pengiriman` 行、`Pakai voucher biar hemat` 区块、灰底信任条、固定底部三键（聊天 / Beli sekarang / Tambah ke Bag，72px、48px 胶囊）；购物车按店铺分组 + 吸底「Buat pesanan (N)」；结账页吸底「Bayar sekarang」（只转发点击给 `#bp-submit`）；底部导航 5 项 57px（Beranda / Blibli Bonus / Bag / Daftar pesanan / Akun）+ `safe-area-inset` + `viewport-fit=cover`；全站 `<link rel="preconnect">` 到图片 CDN，首屏 banner `fetchpriority="high"`、其余图片 `loading="lazy" decoding="async"`。
 
 **首页区块（与源站同序）**：轮播 → Trust → 快捷入口 → 三连促销 → Member promo（含券码 Salin）→ Flash sale（倒计时+进度条）→ Lagi disuka → Special deals ×2 → XTRA untungnya → Seller favorit → Galeri promo → 关键词 chips → 长商品流（120 件，按 48 件追加）→ 页脚。
 
@@ -225,7 +225,7 @@ curl -s -X POST https://<站点>/api/checkout -H 'Content-Type: application/json
 
 ```
 [verify] pass=81 fail=0     # 契约 §9 十条 + 资源/接口/数据/禁止清单
-[e2e]    pass=56 fail=0     # 真 Edge：首页 14 个区块 → 商品 → 加购 → 购物车 → 结账（仅卡支付）→ 守卫 → Purchase → 成功页 → 搜索 → 注册/登录 → 移动端
+[e2e]    pass=72 fail=0     # 真 Edge：首页 15 区块 → 商品 → 加购 → 购物车 → 结账（仅卡支付）→ 守卫 → Purchase → 成功页 → 搜索 → 注册/登录 → 手机端 16 项细节
 ```
 
 覆盖要点：CSP 四条铁律（`frame-src` 放行面板域、`script-src` 无 nonce、`base-uri 'self'`、`connect-src` 带 `wss://`）、head 三段顺序、

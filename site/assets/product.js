@@ -265,6 +265,11 @@
     var h = '<div class="pdp-mid">';
     h += '<h1 class="pdp-title">' + esc(m.name) + '</h1>';
     h += mobileTrustHtml(m);
+    h += '<div class="pdp-ratingpill" role="button" tabindex="0" id="pdp-ratingpill">' +
+      '<span class="rp-star">★</span><b>' + m.rating.toFixed(1).replace('.', ',') + '</b>' +
+      '<span class="rp-count">(' + BL.fmt.short(m.rc) + ')</span></div>';
+    h += '<button type="button" class="pdp-ship" id="pdp-ship">' + SVG.truck +
+      '<span>Pilih lokasi untuk cek pengiriman yang tersedia</span><i>›</i></button>';
 
     h += '<div class="pdp-price"><span class="cur">Rp</span>' + BL.fmt.num(m.price) + '</div>';
     h += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">' +
@@ -663,8 +668,14 @@
       return;
     }
 
+    // 看门狗：数据一直没到就不要留着骨架（否则用户看到的就是一片空白）
+    var watchdog = setTimeout(function () {
+      if (state.m) return;
+      renderEmpty('Gagal memuat produk', 'Data produk tidak merespons. Periksa koneksi lalu muat ulang halaman ini.');
+    }, 15000);
+
     Promise.all([
-      // 先读 pd 桶（约 150KB gz，里面就有卡片），拿不到再回落全量索引（9.8MB gz）
+      // 先读 pd 桶（约 1/64 全量，明文 JSON），拿不到再回落全量索引
       BL.data.pd(ID).catch(function () { return null; }),
       catMapPromise,
     ]).then(function (r0) {
@@ -674,6 +685,7 @@
       return BL.index.byId(ID).then(function (c) { return { card: c, detail: detail, catMap: catMap }; })
         .catch(function (e) { return { err: e }; });
     }).then(function (pack) {
+      clearTimeout(watchdog);
       var detail = pack.detail || null;
       var catMap = pack.catMap || new Map();
 
@@ -691,8 +703,9 @@
       var m = buildModel(pack.card, detail, catMap);
       render(m);
       try { BL.pixel.viewContent(pack.card); } catch (e) {}
-    }).catch(function () {
-      renderEmpty('Gagal memuat data produk', 'Coba muat ulang halaman atau kembali ke katalog.');
+    }).catch(function (e) {
+      clearTimeout(watchdog);
+      renderEmpty('Gagal memuat data produk', String((e && e.message) || e || ''));
     });
   }
 
