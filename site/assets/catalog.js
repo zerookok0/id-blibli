@@ -105,7 +105,8 @@
       brand: brand,
       min: numParam(p, 'min'),
       max: numParam(p, 'max'),
-      rating4: p.get('rating') === '4'
+      rating4: p.get('rating') === '4',
+      q: (p.get('q') || '').trim()
     };
   }
 
@@ -185,6 +186,13 @@
   /* ---------------------------------------------------------- 数据处理 */
   function filterList(list) {
     var out = list.slice();
+    if (state.q) {
+      var terms = String(state.q).toLowerCase().split(/\s+/).filter(Boolean);
+      out = out.filter(function (p) {
+        var hay = (String(p.name || '') + ' ' + String(p.brand || '')).toLowerCase();
+        return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+      });
+    }
     if (state.brand.length) {
       out = out.filter(function (p) { return state.brand.indexOf(String(p.brand || '')) !== -1; });
     }
@@ -607,6 +615,26 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeDrawer();
     });
+
+    /* 类目内搜索（手机端顶部；源站类目页同样有「Cari di kategori ini」） */
+    var qInput = $('#cat-q');
+    if (qInput) {
+      qInput.value = state.q || '';
+      var qTimer = null;
+      qInput.addEventListener('input', function () {
+        clearTimeout(qTimer);
+        qTimer = setTimeout(function () {
+          var v = qInput.value.trim();
+          if ((state.q || '') === v) return;
+          commit({ q: v, page: '' });
+        }, 260);
+      });
+      var qForm = $('#cat-search');
+      if (qForm) qForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        commit({ q: qInput.value.trim(), page: '' });
+      });
+    }
 
     document.addEventListener('change', function (e) {
       var t = e.target;

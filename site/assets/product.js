@@ -291,11 +291,18 @@
       '</ul></div>';
 
     if (m.vars.length) {
-      h += '<div class="opt-block"><h5>Pilihan paket</h5><div class="opt-list" id="pdp-opts">' +
+      h += '<div class="opt-block"><h5>Ukuran</h5><div class="opt-list" id="pdp-opts">' +
         m.vars.map(function (v, i) {
           return '<button type="button" class="opt' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + esc(v) + '</button>';
         }).join('') + '</div></div>';
     }
+
+    /* 源站：优惠券区块（手机端在变体下方） */
+    h += '<div class="opt-block voucher-block">' +
+      '<div class="vb-head"><h5>Pakai voucher biar hemat</h5><a href="/policy?slug=payment">Lihat semua</a></div>' +
+      '<div class="vb-card"><span class="vb-ico">🎟️</span><div><b>Cashback 3% (dapat 500.000 poin)</b>' +
+      '<small>Min. transaksi Rp1.000.000 · <span>Info</span></small></div></div>' +
+      '</div>';
 
     h += '<div class="opt-block"><h5>Jumlah</h5>' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +

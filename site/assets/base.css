@@ -224,6 +224,9 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 
 /* Lagi disuka di Blibli —— 源站：r16 / p12-16 / 浅底 */
 #sec-discuss .discuss-wrap, .discuss-panel { background: #f7f9fb; border-radius: 16px; padding: 12px 16px 14px; }
+.discuss-panel { position: relative; }
+.discuss-panel .row-arrow.in-panel { position: absolute; right: 8px; top: 46%; }
+.row-arrow.in-panel { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--shadow-1); font-size: 18px; color: var(--ink-2); }
 .discuss-row { display: flex; gap: 12px; overflow: auto; padding-bottom: 4px; }
 .discuss-row::-webkit-scrollbar { display: none; }
 .dcard { flex: none; width: 168px; display: block; }
@@ -358,6 +361,16 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 .opt-list { display: flex; gap: 8px; flex-wrap: wrap; }
 .opt { min-width: 64px; height: 36px; padding: 0 12px; border: 1px dashed #c8cbcd; border-radius: 8px; background: #fff; font-size: 12.5px; color: var(--ink-2); }
 .opt.on { border: 1.5px solid var(--blue); background: #fff; color: var(--blue); font-weight: 600; }
+
+/* 优惠券区块（源站 PDP） */
+.voucher-block .vb-head { display: flex; align-items: center; margin-bottom: 8px; }
+.voucher-block .vb-head h5 { margin: 0; font-size: 14px; }
+.voucher-block .vb-head a { margin-left: auto; font-size: 13px; color: var(--blue); font-weight: 600; }
+.vb-card { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.vb-card .vb-ico { width: 34px; height: 34px; border-radius: 8px; background: var(--blue-soft); display: grid; place-items: center; font-size: 17px; }
+.vb-card b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+.vb-card small { font-size: 11.5px; color: var(--muted); }
+.vb-card small span { color: var(--blue); }
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; height: 36px; }
 .qty button { width: 36px; height: 36px; border: 0; background: #fff; font-size: 16px; color: var(--ink-2); }
@@ -541,7 +554,10 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
 .empty .ico { font-size: 42px; margin-bottom: 10px; opacity: .5; }
 
-/* ------------------------------------------------------------- responsive */
+/* 类目页搜索框：桌面隐藏，手机显示 */
+.cat-search { display: none; }
+
+/* ------------------------------------------------------- responsive */
 @media (max-width: 1180px) {
   .grid-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .flash-body { grid-template-columns: repeat(4, 1fr); }
@@ -579,6 +595,9 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
   .header-actions .icon-btn.cart { width: 38px; height: 38px; }
   .header-actions .m-login { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; }
   .listing { grid-template-columns: 1fr; }
+  .cat-search { display: block; margin: 0 0 10px; }
+  .cat-search input { width: 100%; height: 40px; border: 1px solid var(--input-line); border-radius: 8px; padding: 0 12px; font-size: 14px; outline: 0; background: #fff; }
+  .cat-search input:focus { border-color: var(--blue); }
   /* 手机端筛选：底部 sheet（源站从底部滑出） */
   .filters { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 84vh; background: #fff; z-index: 1000; padding: 8px 16px 16px; overflow: auto; transform: translateY(102%); transition: transform .28s cubic-bezier(.2,.7,.3,1); box-shadow: 0 -8px 28px rgba(25,34,42,.18); display: block; border-radius: 16px 16px 0 0; }
   .filters.open { transform: none; }

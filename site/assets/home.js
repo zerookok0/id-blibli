@@ -13,8 +13,9 @@
     var track = BL.$('#hero-track');
     var dots = BL.$('#hero-dots');
     if (!track || !banners.length) return;
-    track.innerHTML = banners.map(function (b) {
-      return '<a class="hero-slide" href="' + esc(b.href || '/catalog') + '"><img src="' + esc(b.img) + '" alt="' + esc(b.alt || '') + '" onerror="BL.img.onError(this)"></a>';
+    track.innerHTML = banners.map(function (b, i) {
+      return '<a class="hero-slide" href="' + esc(b.href || '/catalog') + '"><img src="' + esc(b.img) + '" alt="' + esc(b.alt || '') + '"' +
+        (i === 0 ? ' fetchpriority="high" decoding="async"' : ' loading="lazy"') + ' onerror="BL.img.onError(this)"></a>';
     }).join('');
     dots.innerHTML = banners.map(function (_, i) { return '<button type="button" data-i="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('');
     var capMid = BL.$('#cap-mid');
@@ -147,10 +148,15 @@
       '<div class="section-head" style="margin-bottom:12px"><h2>' + esc(d.title || 'Lagi disuka di Blibli') + '</h2></div>' +
       '<div class="discuss-row">' + (d.items || []).map(function (p) {
         return '<a class="dcard" href="/p/' + encodeURIComponent(p.id) + '">' +
-          '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"></div>' +
+          '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" decoding="async" onerror="BL.img.onError(this)"></div>' +
           '<div class="lbl"><span class="pct">' + (p.disc ? 'Hingga ' + p.disc + '%' : 'Harga spesial') + '</span><span class="nm">' + esc(p.name || '') + '</span></div>' +
           '</a>';
-      }).join('') + '</div></div>';
+      }).join('') + '<button class="row-arrow in-panel" type="button" aria-label="Berikutnya">›</button></div></div>';
+    var arrow = BL.$('#sec-discuss .row-arrow');
+    if (arrow) arrow.addEventListener('click', function () {
+      var row = BL.$('#sec-discuss .discuss-row');
+      if (row) row.scrollBy({ left: 380, behavior: 'smooth' });
+    });
   }
 
   /* ------------------------------ 8/9/10. Special deals ×2 + XTRA untungnya */

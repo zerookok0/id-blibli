@@ -511,7 +511,7 @@
     var sold = p.rc ? '<span class="sold">Terjual ' + BL.fmt.short(Math.round(p.rc * 2.2)) + '</span>' : '';
     var instal = p.price >= 500000 ? '<div class="sub">mulai ' + BL.fmt.short(Math.round(p.price / 12)) + '/bln</div>' : '<div class="sub"></div>';
     return '<a class="pcard" href="' + href + '" data-id="' + esc(p.id) + '">' +
-      '<div class="thumb"><img src="' + esc(BL.img.medium(p.img)) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="BL.img.onError(this)">' +
+      '<div class="thumb"><img src="' + esc(BL.img.medium(p.img)) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" onerror="BL.img.onError(this)">' +
       (disc ? '<span class="pdisc">' + disc + '%</span>' : '') + '</div>' +
       '<div class="name">' + esc(p.name) + '</div>' +
       '<div class="price"><b>' + BL.fmt.rp(p.price) + '</b>' + (disc ? '<s>' + BL.fmt.rp(p.list) + '</s><i class="disc">' + disc + '%</i>' : '') + '</div>' +
