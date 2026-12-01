@@ -43,18 +43,21 @@
      /order/<no>                  订单成功页
    --------------------------------------------------------------------------- */
 (function () {
+  // 防重入：document.write 后本脚本会再跑一次，用标记拦住，避免无限请求
+  if (window.__nfRouted) { show(location.pathname); return; }
+
   var ROUTES = [
-    [/^\/c[123]\/[^/]+(\/[^/]+)?\/?$/, '/catalog.html'],
-    [/^\/p\/[^/]+(\/[^/]+)?\/?$/, '/product.html'],
-    [/^\/order\/[^/]+/, '/order.html'],
-    [/^\/catalog\/?$/, '/catalog.html'],
-    [/^\/search\/?$/, '/search.html'],
-    [/^\/cart\/?$/, '/cart.html'],
-    [/^\/checkout\/?$/, '/checkout.html'],
-    [/^\/login\/?$/, '/login.html'],
-    [/^\/register\/?$/, '/register.html'],
-    [/^\/account\/?$/, '/account.html'],
-    [/^\/policy\/?$/, '/policy.html']
+    [/^\/c[123]\/[^/]+(\/[^/]+)?\/?$/, '/catalog/'],
+    [/^\/p\/[^/]+(\/[^/]+)?\/?$/, '/product/'],
+    [/^\/order\/[^/]+/, '/order/'],
+    [/^\/catalog\/?$/, '/catalog/'],
+    [/^\/search\/?$/, '/search/'],
+    [/^\/cart\/?$/, '/cart/'],
+    [/^\/checkout\/?$/, '/checkout/'],
+    [/^\/login\/?$/, '/login/'],
+    [/^\/register\/?$/, '/register/'],
+    [/^\/account\/?$/, '/account/'],
+    [/^\/policy\/?$/, '/policy/']
   ];
   var path = location.pathname;
   for (var i = 0; i < ROUTES.length; i++) {
@@ -63,10 +66,12 @@
   show(path);
 
   function load(file, p) {
+    if (file === p) { show(p); return; }   // 目标与当前路径相同 → 不再请求，避免死循环
+    window.__nfRouted = true;
     fetch(file, { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.text() : null; })
       .then(function (html) {
-        if (!html) { show(p); return; }
+        if (!html || html.indexOf('__nfRouted') !== -1) { show(p); return; }
         document.open();
         document.write(html);
         document.close();

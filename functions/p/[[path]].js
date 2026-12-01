@@ -26,4 +26,4 @@ async function serveAsset(context, assetPath) {
   return new Response(res.body, { status: 200, headers });
 }
 
-export const onRequest = (context) => serveAsset(context, '/product.html');
+export const onRequest = (context) => serveAsset(context, '/product/index.html');

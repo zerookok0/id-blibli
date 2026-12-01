@@ -167,6 +167,17 @@ node scripts/fetch-detail.mjs --limit=2500   # 描述/规格/评论增强
 
 ## 9. 部署到 Cloudflare Pages
 
+### ⚠️ 不要写 `_redirects`（已移除）
+
+Cloudflare Pages 对 `.html` 请求会 301 到干净路径（`/catalog.html` → `/catalog`）。
+如果 `_redirects` 里再写 `/catalog /catalog.html 200`，就会变成无限重定向
+（`ERR_TOO_MANY_REDIRECTS`）。因此本站：
+
+- **每个页面同时产出目录形式** `<name>/index.html`（`catalog/`、`product/`、`checkout/`…），
+  `/catalog`、`/catalog/` 由目录索引直出，**不需要任何 `_redirects`**；
+- 伪静态路由（`/p/*`、`/c1|/c2|/c3/*`、`/order/*`）由 `functions/` 返回对应目录的 `index.html`（200 直出）；
+- 万一 Functions 不可用，`404.html` 里的兜底路由器会接管（带防重入标记）。
+
 ### 先推 GitHub
 
 ```bash
