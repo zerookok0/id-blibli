@@ -3,14 +3,17 @@
  * 前置：node scripts/serve.mjs 已启动；Edge 调试端口见 CDP_PORT（默认 9444）
  */
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BASE = process.argv[2] || 'http://127.0.0.1:4173';
-const PORT = Number(process.env.CDP_PORT || 9444);
+const PORT = Number(process.env.CDP_PORT || 9333);
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const PROFILE = path.join(ROOT, '_browser', 'e2e-profile');
+const PROFILE = path.join(ROOT, '_browser', 'e2e-' + Date.now());
 const TMP = path.join(ROOT, '_browser', 'e2e-tmp');
+fs.mkdirSync(PROFILE, { recursive: true });
+fs.mkdirSync(TMP, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -25,13 +28,16 @@ async function targets() { try { return await (await fetch(`http://127.0.0.1:${P
 let list = await targets();
 let page = list.find((t) => t.type === 'page');
 if (!page) {
-  spawn(EDGE, [`--user-data-dir=${PROFILE}`, `--remote-debugging-port=${PORT}`, '--no-first-run',
+  spawn(EDGE, [`--headless=new`, `--disable-gpu`, `--user-data-dir=${PROFILE}`, `--remote-debugging-port=${PORT}`, '--no-first-run',
     '--no-default-browser-check', '--window-size=1440,1000', 'about:blank'],
     { detached: true, stdio: 'ignore', env: { ...process.env, TEMP: TMP, TMP: TMP } }).unref();
-  await sleep(12000);
-  list = await targets();
-  page = list.find((t) => t.type === 'page');
+  for (let i = 0; i < 6 && !page; i++) {
+    await sleep(4000);
+    list = await targets();
+    page = list.find((t) => t.type === 'page');
+  }
 }
+if (!page) { console.error('[e2e] 浏览器没起来（CDP ' + PORT + '）'); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 let mid = 0; const pending = new Map();
 ws.addEventListener('message', (ev) => {

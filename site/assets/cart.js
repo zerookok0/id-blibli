@@ -25,18 +25,34 @@
     }
     var sub = BL.cart.subtotal();
     var save = BL.cart.savings();
+    // 按卖家居中分组（源站手机端是「店铺分组 + 全选 + 底部结算条」）
+    var groups = {};
+    items.forEach(function (it) {
+      var k = it.mid || 'Blibli';
+      (groups[k] = groups[k] || []).push(it);
+    });
+    var grouped = Object.keys(groups).map(function (mid) {
+      return '<div class="cart-store">' +
+        '<div class="st-head"><span class="st-ico">🏬</span><b>' + BL.fmt.esc(mid === 'Blibli' ? 'Disediakan Blibli' : 'Toko ' + mid) + '</b>' +
+        '<span class="st-badge">Dikirim oleh Blibli</span></div>' +
+        groups[mid].map(row).join('') + '</div>';
+    }).join('');
     root.innerHTML = '<div class="cart-grid"><div>' +
-      '<div class="cart-list">' + items.map(row).join('') + '</div>' +
-      '<div style="margin-top:14px;font-size:12px;color:#757575">Harga sudah termasuk pajak. Gratis ongkir untuk pesanan tertentu.</div>' +
+      grouped +
+      '<div style="margin-top:14px;font-size:12px;color:var(--muted)">Harga sudah termasuk pajak. Gratis ongkir untuk pesanan tertentu.</div>' +
       '</div>' +
       '<aside class="sum-card"><h3 style="font-size:14px;margin-bottom:10px">Ringkasan pesanan</h3>' +
       '<div class="sum-row"><span>Total harga (' + BL.cart.count() + ' barang)</span><span>' + BL.fmt.rp(sub) + '</span></div>' +
-      (save > 0 ? '<div class="sum-row" style="color:#00a05a"><span>Hemat</span><span>-' + BL.fmt.rp(save) + '</span></div>' : '') +
+      (save > 0 ? '<div class="sum-row" style="color:var(--green)"><span>Hemat</span><span>-' + BL.fmt.rp(save) + '</span></div>' : '') +
       '<div class="sum-row"><span>Pengiriman</span><span>Gratis</span></div>' +
       '<div class="sum-row total"><span>Total</span><span>' + BL.fmt.rp(sub) + '</span></div>' +
       '<a class="btn block" style="margin-top:14px" href="/checkout">Lanjut ke pembayaran</a>' +
       '<a class="btn ghost block" style="margin-top:8px" href="/catalog">Lanjut belanja</a>' +
-      '</aside></div>';
+      '</aside></div>' +
+      '<div class="m-cartbar">' +
+      '<div class="tot"><span>Total</span><b>' + BL.fmt.rp(sub) + '</b></div>' +
+      '<a class="btn" href="/checkout">Buat pesanan (' + BL.cart.count() + ')</a>' +
+      '</div>';
   }
 
   document.addEventListener('click', function (e) {

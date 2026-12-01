@@ -69,6 +69,9 @@
     totalEl.dataset.amount = String(total);
     totalEl.dataset.currency = 'IDR';
 
+    var mTotal = BL.$('#m-pay-total');
+    if (mTotal) mTotal.textContent = state.totalText;
+
     // 契约 §5.1：原地 mutate，绝不重新赋值
     var c = window.__BP_CART__;
     c.order_number = orderNo();
@@ -161,4 +164,13 @@
   bindPayLabels();
   paint();
   window.addEventListener('cart:change', paint);
+
+  // 手机端吸底支付条：只把点击转发给站点自己的提交按钮（提交仍由 connector 独占）
+  var mPay = BL.$('#m-pay-btn');
+  if (mPay) mPay.addEventListener('click', function () {
+    var btn = BL.$('#bp-submit');
+    if (btn) btn.click();
+    var bar = BL.$('#m-paybar');
+    if (bar) bar.scrollIntoView({ block: 'nearest' });
+  });
 })();
