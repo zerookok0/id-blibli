@@ -87,6 +87,35 @@
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
   };
 
+  /* ------------------------------------------------ 1:1 URL 生成（对齐源站形态）
+     类目： /c1|/c2|/c3/<alias>/<code>
+     商品： /p/<slug>/ps--<productSku>（源站 sitemap 就是这个形态）
+     旧的 /catalog?cat=<code> 仍然可用 */
+  BL.url = {
+    cat: function (code, alias, level) {
+      var lv = Math.min(3, Math.max(1, Number(level) || 2));
+      var al = alias || BL.slug(code);
+      return '/c' + lv + '/' + encodeURIComponent(al) + '/' + encodeURIComponent(code);
+    },
+    product: function (p) {
+      if (!p) return '/catalog';
+      // slug 缺失（例如只有 id 的卡片）时用 id 兜底，避免出现 /p//ps--xxx
+      var slug = p.slug || BL.slug(p.name) || String(p.id || 'p');
+      return '/p/' + encodeURIComponent(slug) + '/ps--' + encodeURIComponent(p.id);
+    },
+    search: function (q) { return '/search?q=' + encodeURIComponent(q || ''); },
+  };
+
+  /* 从 URL 解析商品 id：/p/<slug>/ps--<id>、/p/<slug>/is--<id>、/p/<id> 都支持 */
+  BL.productIdFromPath = function (p) {
+    p = String(p || '');
+    var seg = p.replace(/\/+$/, '').split('/').filter(Boolean).pop() || '';
+    var m = seg.match(/^(?:ps|is)--(.+)$/i);
+    if (m) return decodeURIComponent(m[1]);
+    if (/^(ps|is)$/i.test(seg)) return '';
+    return decodeURIComponent(seg);
+  };
+
   BL.debounce = function (fn, ms) {
     var t;
     return function () { var a = arguments, c = this; clearTimeout(t); t = setTimeout(function () { fn.apply(c, a); }, ms || 200); };
@@ -125,6 +154,7 @@
       rating: +s.r || 0, rc: +s.rc || 0,
       brand: s.b || '', loc: s.loc || '', mid: s.m || '',
       vars: +s.v || 1, disc: +s.d || 0, rootName: s.rn || '',
+      slug: s.s || '',
       cats: String(s.c || '').split(',').filter(Boolean),
       // 详情增强字段原样带上
       gallery: s.gallery || s.g || undefined,
@@ -168,23 +198,44 @@
       return cache[url];
     },
     categories: function () { return BL.data.json('/data/categories.json'); },
-    /* 类目页：/data/cat/<code>.json.gz（客户端带魔数嗅探解压，失败回落明文 .json） */
+    /* 类目页：/data/cat/<code>.json.gz；失败先回落明文副本，再回落明文 fallback.json
+       （即使托管方把 .gz 弄坏，类目页也一定有商品，不会出现「加载错误」） */
     cat: function (code) {
-      return BL.data.gzFirst('/data/cat/' + encodeURIComponent(code) + '.json.gz').then(function (m) {
+      var key = String(code).replace(/[^\w-]/g, '_');
+      return BL.data.gzFirst('/data/cat/' + encodeURIComponent(key) + '.json.gz').then(function (m) {
         return {
-          code: m.code, name: m.name, total: m.total,
+          code: m.code || code, name: m.name || '', total: m.total || 0,
           products: (m.products || []).map(BL.hydrate).filter(Boolean),
         };
+      }).catch(function () {
+        return BL.data.fallback().then(function (fb) {
+          var all = (fb.products || []).map(BL.hydrate).filter(Boolean);
+          var mine = all.filter(function (p) { return (p.cats || []).indexOf(String(code)) !== -1; });
+          return { code: code, name: '', total: mine.length, products: mine.length ? mine : all, fallback: true };
+        });
       });
     },
     home: function () { return BL.data.json('/data/home.json'); },
     policy: function () { return BL.data.json('/data/policy.json'); },
-    /* 单商品：pd 桶（1/64）里同时有卡片与详情增强 */
+    /* 明文兜底数据：完全不依赖 gzip */
+    fallback: function () {
+      if (BL.data._fb) return BL.data._fb;
+      BL.data._fb = BL.data.json('/data/fallback.json').catch(function () {
+        return { products: [], categories: [] };
+      });
+      return BL.data._fb;
+    },
+    /* 单商品：pd 桶（1/64）；失败回落明文 fallback.json */
     pd: function (id) {
       var b = BL.bucket(id);
       return BL.data.gzFirst('/data/pd/' + b + '.json.gz')
         .then(function (o) { return BL.hydrate(o[id]) || null; })
-        .catch(function () { return null; });
+        .catch(function () {
+          return BL.data.fallback().then(function (fb) {
+            var hit = (fb.products || []).find(function (p) { return p.i === id; });
+            return BL.hydrate(hit) || null;
+          });
+        });
     },
     /* 先按 gz 取（内部嗅探：已是明文就直接解析），失败再试去扩展名的明文副本 */
     gzFirst: function (gzUrl) {
@@ -472,14 +523,15 @@
     var panelsEl = document.getElementById('mega-panels');
     if (!rootsEl) return;
     var roots = (cats.roots || []).slice(0, 20);
+    var urlOf = function (n) { return BL.url.cat(n.code, n.alias, n.level || 2); };
     rootsEl.innerHTML = roots.map(function (r, i) {
-      return '<a href="/catalog?cat=' + encodeURIComponent(r.code) + '" data-i="' + i + '">' + esc(r.name) + '</a>';
+      return '<a href="' + urlOf(r) + '" data-i="' + i + '">' + esc(r.name) + '</a>';
     }).join('');
     panelsEl.innerHTML = roots.map(function (r, i) {
       var kids = (r.children || []).slice(0, 60);
       return '<div class="mega-panel' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' +
         '<h4>' + esc(r.name) + '</h4><div class="mega-cols">' +
-        kids.map(function (k) { return '<a href="/catalog?cat=' + encodeURIComponent(k.code) + '">' + esc(k.name) + '</a>'; }).join('') +
+        kids.map(function (k) { return '<a href="' + urlOf(k) + '">' + esc(k.name) + '</a>'; }).join('') +
         '</div></div>';
     }).join('');
     rootsEl.addEventListener('mouseover', function (e) {
@@ -512,7 +564,7 @@
         BL.index.search(q, { limit: 6 }).then(function (rows) {
           if (!rows.length) { sug.hidden = true; return; }
           sug.innerHTML = '<div class="h">Saran pencarian</div>' + rows.map(function (r) {
-            return '<a href="/p/' + encodeURIComponent(r.id) + '"><img src="' + esc(BL.img.medium(r.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"><span>' + esc(r.name) + '</span><span class="p">' + BL.fmt.rp(r.price) + '</span></a>';
+            return '<a href="' + BL.url.product(r) + '"><img src="' + esc(BL.img.medium(r.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"><span>' + esc(r.name) + '</span><span class="p">' + BL.fmt.rp(r.price) + '</span></a>';
           }).join('');
           sug.hidden = false;
         }).catch(function () { sug.hidden = true; });
@@ -533,7 +585,7 @@
   BL.card = function (p, opts) {
     opts = opts || {};
     var disc = p.list && p.list > p.price ? Math.round((1 - p.price / p.list) * 100) : 0;
-    var href = '/p/' + encodeURIComponent(p.id);
+    var href = BL.url.product(p);
     var rate = p.rating ? '★ ' + Number(p.rating).toFixed(1).replace('.', ',') : '★ Baru';
     var sold = p.rc ? '<span class="sold">Terjual ' + BL.fmt.short(Math.round(p.rc * 2.2)) + '</span>' : '';
     var instal = p.price >= 500000 ? '<div class="sub">mulai ' + BL.fmt.short(Math.round(p.price / 12)) + '/bln</div>' : '<div class="sub"></div>';

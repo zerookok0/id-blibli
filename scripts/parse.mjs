@@ -96,6 +96,7 @@ const short = (p) => ({
   i: p.id, n: p.name, img: p.img, p: p.price, l: p.list,
   r: p.rating, rc: p.rc, b: p.brand, loc: p.loc, m: p.mid,
   v: p.vars, d: p.disc, c: p.cats, rn: p.rootName || undefined,
+  s: p.slug || undefined,
   ...(p.imgs && p.imgs.length > 1 ? { g: p.imgs } : {}),
 });
 let catBytes = 0;
@@ -166,21 +167,55 @@ for (const c of catMeta.cats) {
   if (!groups.has(rn)) groups.set(rn, []);
   groups.get(rn).push({ code: c.code, name: catName.get(c.code) || c.name, count: countByCat.get(c.code) || 0 });
 }
+/* 分组名 → 真实一级类目（sitemap 里 level=1），让巨型菜单根链接落到真实 /c1/<alias>/<code> */
+const realC1 = catMeta.cats.filter((c) => c.level === 1);
+const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function pickC1(groupName, kids) {
+  const target = normName(groupName);
+  const hit = realC1.find((c) => normName(c.alias) === target || normName(c.name) === target);
+  if (hit) return hit;
+  for (const k of kids) {
+    let c = k.code;
+    for (let i = 0; i < 4 && parentOf.has(c); i++) {
+      const p = parentOf.get(c);
+      const found = realC1.find((x) => x.code === p);
+      if (found) return found;
+      c = p;
+    }
+  }
+  return null;
+}
 const roots = [...groups.entries()]
   .map(([name, kids]) => {
     kids.sort((a, b) => b.count - a.count);
     const total = kids.reduce((n, k) => n + k.count, 0);
+    const c1 = pickC1(name, kids);
     return {
-      code: kids[0] ? kids[0].code : name,
+      // 根 code 优先真实一级类目，回落组内商品最多者（保证一定能打开）
+      code: c1 ? c1.code : (kids[0] ? kids[0].code : name),
       name,
+      alias: c1 ? c1.alias : '',
       level: 1,
-      alias: '',
       count: total,
-      children: kids.slice(0, 60).map((k) => ({ code: k.code, name: k.name, level: 2, alias: '', count: k.count, children: [] })),
+      realC1: !!c1,
+      children: kids.slice(0, 60).map((k) => {
+        const meta = catMeta.cats.find((x) => x.code === k.code) || {};
+        return { code: k.code, name: k.name, level: meta.level || 2, alias: meta.alias || '', count: k.count, children: [] };
+      }),
     };
   })
   .sort((a, b) => b.count - a.count)
   .slice(0, 20);
+
+/* 平铺表：带 parent/alias/level，供面包屑与 /c1|/c2|/c3/<alias>/<code> 生成 */
+const flat = catMeta.cats.map((c) => ({
+  code: c.code,
+  name: catName.get(c.code) || c.name,
+  level: c.level,
+  alias: c.alias,
+  count: countByCat.get(c.code) || 0,
+  parent: parentOf.get(c.code) || '',
+}));
 
 fs.writeFileSync(path.join(DATA, 'categories.json'), JSON.stringify({
   builtAt: Date.now(),
@@ -287,6 +322,8 @@ const home = {
     brand: p.brand || 'Toko ' + (p.mid || ''),
     img: p.img,
     id: p.id,
+    name: p.name,
+    slug: p.slug,
     label: ['Diskon s.d Rp5 rb', 'Jangan lewatkan', 'Diskon 7% s.d Rp250 rb', 'Penawaran menarik', 'Gratis ongkir', 'Cashback 10%'][i] || 'Jangan lewatkan',
   })),
   /* 12. Galeri promo spesial */
@@ -304,6 +341,35 @@ const home = {
 };
 fs.writeFileSync(path.join(DATA, 'home.json'), JSON.stringify(home), 'utf8');
 console.log('home.json', (JSON.stringify(home).length / 1024).toFixed(0) + 'KB');
+
+/* -------------------------------------------------------------------------
+   兜底数据（明文 JSON，永远不依赖 gzip 解压）：
+   只要这个文件能取到，整站就不会出现「空白 / 加载错误」——
+   商品页、类目页在 gz 分片取不到时都会回落到它。
+   ------------------------------------------------------------------------- */
+const fallbackIds = new Set();
+const collect = (arr) => (arr || []).forEach((p) => { if (p && p.id) fallbackIds.add(p.id); });
+collect(home.feed);
+collect(home.flash.items);
+collect(home.member.items);
+collect(home.discuss.items);
+collect(home.sellers.map((s) => ({ id: s.id })));
+(home.deals || []).forEach((d) => collect(d.items));
+for (const c of roots.slice(0, 16)) {
+  const ids = catProducts.get(c.code) || [];
+  for (const id of ids.slice(0, 12)) fallbackIds.add(id);
+}
+// 再补一批最热门商品，覆盖大部分点进来的情况
+for (const p of byRc.slice(0, 900)) fallbackIds.add(p.id);
+
+const fallbackProducts = [...fallbackIds].map((id) => products.get(id)).filter(Boolean).map(short);
+fs.writeFileSync(path.join(DATA, 'fallback.json'), JSON.stringify({
+  builtAt: Date.now(),
+  note: 'Plain-JSON fallback: dipakai saat shard .json.gz tidak bisa dibaca',
+  categories: flat.map((c) => ({ code: c.code, name: c.name, level: c.level, alias: c.alias, parent: c.parent })),
+  products: fallbackProducts,
+}), 'utf8');
+console.log('fallback.json', fallbackProducts.length, 'produk', (JSON.stringify(fallbackProducts).length / 1024 / 1024).toFixed(1) + 'MB');
 
 /* ------------------------------------------------------------- 详情增强 */
 /* ------------------------------------------------------------- 商品详情桶 */

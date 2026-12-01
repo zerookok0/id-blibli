@@ -13,7 +13,7 @@
   .nf-wrap { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 40px 20px; }
   .nf-wrap .ico { font-size: 44px; opacity: .45; }
   .nf-wrap h1 { font-size: 20px; margin: 12px 0 6px; }
-  .nf-wrap p { color: var(--muted); font-size: 13px; }
+  .nf-wrap p { color: var(--muted); font-size: 13px; word-break: break-all; }
   .nf-wrap .row { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 </style>
 </head>
@@ -33,15 +33,20 @@
 </div>
 <script>
 /* ---------------------------------------------------------------------------
-   静态托管兜底：在没有 Pages Functions / 路由映射的纯静态环境里
-   （npx serve dist、nginx、GitHub Pages、file:// 之外的任意静态服务），
-   /p/<id>、/order/<no> 这类「伪静态」路由会 404。
-   这里把 404 页面变成路由器：命中已知路由时取回对应的 HTML 并接管文档。
+   静态托管兜底路由器：在没有 Pages Functions / 路由映射的纯静态环境里
+   （npx serve dist、nginx、GitHub Pages…），伪静态路由会 404。
+   这里把 404 页面变成路由器：命中已知路由就取回对应 HTML 并接管文档。
+   与源站 1:1 的形态：
+     /c1|/c2|/c3/<alias>/<code>   类目（含子分类）
+     /p/<slug>/ps--<id>           商品
+     /p/<slug>/is--<id>           商品（itemSku 形态）
+     /order/<no>                  订单成功页
    --------------------------------------------------------------------------- */
 (function () {
   var ROUTES = [
-    [/^\/p\/[^/?#]+/, '/product.html'],
-    [/^\/order\/[^/?#]+/, '/order.html'],
+    [/^\/c[123]\/[^/]+(\/[^/]+)?\/?$/, '/catalog.html'],
+    [/^\/p\/[^/]+(\/[^/]+)?\/?$/, '/product.html'],
+    [/^\/order\/[^/]+/, '/order.html'],
     [/^\/catalog\/?$/, '/catalog.html'],
     [/^\/search\/?$/, '/search.html'],
     [/^\/cart\/?$/, '/cart.html'],
@@ -53,27 +58,25 @@
   ];
   var path = location.pathname;
   for (var i = 0; i < ROUTES.length; i++) {
-    if (ROUTES[i][0].test(path)) {
-      var file = ROUTES[i][1];
-      fetch(file, { credentials: 'same-origin' })
-        .then(function (r) { return r.ok ? r.text() : null; })
-        .then(function (html) {
-          if (!html) { show(path); return; }
-          document.open();
-          document.write(html);
-          document.close();
-        })
-        .catch(function () { show(path); });
-      return;
-    }
+    if (ROUTES[i][0].test(path)) { load(ROUTES[i][1], path); return; }
   }
   show(path);
+
+  function load(file, p) {
+    fetch(file, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html) { show(p); return; }
+        document.open();
+        document.write(html);
+        document.close();
+      })
+      .catch(function () { show(p); });
+  }
 
   function show(p) {
     var el = document.getElementById('nf-path');
     if (el) el.textContent = p;
-    var t = document.querySelector('.nf-wrap h1');
-    if (t) t.textContent = 'Halaman tidak ditemukan';
   }
 })();
 </script>

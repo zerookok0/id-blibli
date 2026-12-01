@@ -96,8 +96,14 @@ const server = http.createServer(async (req, res) => {
       return send(res, out.status, await out.text(), headers);
     }
 
-    /* -------- 路由：/p/<id>、/order/<no> -------- */
-    if (/^\/p\/[^/]+/.test(pathname)) {
+    /* -------- 路由（与 Cloudflare Functions / _redirects 一致） -------- */
+    // 类目：/c1|/c2|/c3/<alias>/<code>
+    if (/^\/c[123]\/[^/]+(\/[^/]+)?\/?$/.test(pathname)) {
+      const f = path.join(DIST, 'catalog.html');
+      return send(res, 200, fs.readFileSync(f), { 'content-type': 'text/html; charset=utf-8' });
+    }
+    // 商品：/p/<slug>/ps--<id>、/p/<slug>/is--<id>、/p/<id>
+    if (/^\/p\/[^/]+(\/[^/]+)?\/?$/.test(pathname)) {
       const f = path.join(DIST, 'product.html');
       return send(res, 200, fs.readFileSync(f), { 'content-type': 'text/html; charset=utf-8' });
     }

@@ -6,7 +6,7 @@
   function row(it) {
     return '<div class="cart-row" data-id="' + BL.fmt.esc(it.id) + '">' +
       '<img src="' + BL.fmt.esc(BL.img.medium(it.img)) + '" alt="" onerror="BL.img.onError(this)">' +
-      '<div class="nm"><a href="/p/' + encodeURIComponent(it.id) + '">' + BL.fmt.esc(it.name) + '</a>' +
+      '<div class="nm"><a href="' + BL.url.product(it) + '">' + BL.fmt.esc(it.name) + '</a>' +
       (it.brand ? '<div style="font-size:11.5px;color:#757575;margin-top:4px">' + BL.fmt.esc(it.brand) + '</div>' : '') +
       '</div>' +
       '<div class="pr">' + BL.fmt.rp(it.price) + (it.list > it.price ? '<div style="font-size:11px;color:#9e9e9e"><s>' + BL.fmt.rp(it.list) + '</s></div>' : '') + '</div>' +

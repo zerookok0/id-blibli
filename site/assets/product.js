@@ -16,6 +16,10 @@
   var state = { card: null, detail: null, m: null, qty: 1 };
 
   /* ------------------------------------------------------------ 0. 路由取 id */
+  /* 支持源站的三种形态：
+     /p/<slug>/ps--<productSku>
+     /p/<slug>/is--<itemSku>
+     /p/<id>  或  /p/<slug>/<id>  */
   function resolveId() {
     var q = '';
     try { q = String(BL.qs('id', '') || '').trim(); } catch (e) {}
@@ -25,7 +29,7 @@
     var segs = path.split('/').filter(Boolean);
     if (!segs.length) return '';
     var last = segs[segs.length - 1];
-    var m = last.match(/^ps--(.+)$/);            // /p/<slug>/ps--<id>
+    var m = last.match(/^(?:ps|is)--(.+)$/i);   // 源站形态
     if (m) return m[1];
     if (segs.length >= 2 && (segs[segs.length - 2] === 'p' || segs[segs.length - 2] === 'product')) return last;
     if (segs[0] === 'p' && segs[1]) return segs[1]; // /p/<id>/...
@@ -57,12 +61,22 @@
   /* 类目 code → 名称（取不到就用 code 本身） */
   var catMapPromise = BL.data.categories().then(function (c) {
     var map = new Map();
-    function put(code, name) { if (code) map.set(String(code), txt(name, String(code))); }
-    arr(c && c.flat).forEach(function (x) { if (x) put(x.code, x.name); });
-    arr(c && c.cats).forEach(function (x) { if (x) put(x.code, x.name); });
-    (function walk(list) {
-      arr(list).forEach(function (n) { if (!n) return; put(n.code, n.name); walk(n.children); });
-    })(c && c.roots);
+    // 值升级为 {name, alias, level}，供面包屑生成 /cN/<alias>/<code>
+    function put(code, name, alias, level) {
+      if (!code) return;
+      var key = String(code);
+      var prev = map.get(key);
+      map.set(key, {
+        name: txt(name, (prev && prev.name) || key),
+        alias: alias || (prev && prev.alias) || '',
+        level: Number(level) || (prev && prev.level) || 0,
+      });
+    }
+    arr(c && c.flat).forEach(function (x) { if (x) put(x.code, x.name, x.alias, x.level); });
+    arr(c && c.cats).forEach(function (x) { if (x) put(x.code, x.name, x.alias, x.level); });
+    (function walk(list, lv) {
+      arr(list).forEach(function (n) { if (!n) return; put(n.code, n.name, n.alias, n.level || lv); walk(n.children, (lv || 1) + 1); });
+    })(c && c.roots, 1);
     return map;
   }).catch(function () { return new Map(); });
 
@@ -190,8 +204,11 @@
       brand: txt(card.brand, ''),
       cats: cats,
       catCode: catCode,
+      catAlias: (catCode && catMap && catMap.get(catCode) && catMap.get(catCode).alias) || '',
+      catLevel: (catCode && catMap && catMap.get(catCode) && catMap.get(catCode).level) || 2,
       catName: (function () {
-        var n = catCode ? txt(catMap && catMap.get(catCode), catCode) : '';
+        var info = catCode ? catMap && catMap.get(catCode) : null;
+        var n = info ? txt(info.name, catCode) : '';
         // 类目名缺失或仍是一串 code（如 SE-1000312）时，回落到商品所属一级类目名
         if (!n || /^[A-Z0-9]{2,4}-\d+$/.test(n)) n = txt(card.rootName, '') || n;
         if (!n || /^[A-Z0-9]{2,4}-\d+$/.test(n)) n = 'Kategori';
@@ -234,7 +251,7 @@
   function crumbHtml(m) {
     var h = '<a href="/">Home</a>';
     if (m.catCode) {
-      h += '<span class="sep">›</span><a href="/catalog?cat=' + encodeURIComponent(m.catCode) + '">' + esc(m.catName || m.catCode) + '</a>';
+      h += '<span class="sep">›</span><a href="' + BL.url.cat(m.catCode, m.catAlias, m.catLevel) + '">' + esc(m.catName || m.catCode) + '</a>';
     }
     var nm = m.name.length > 64 ? m.name.slice(0, 64) + '…' : m.name;
     h += '<span class="sep">›</span><span>' + esc(nm) + '</span>';

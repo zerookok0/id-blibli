@@ -90,7 +90,7 @@
       '<button class="btn sm ghost" type="button" id="copy-code">Salin</button>' +
       '</div>' +
       '<div class="row">' + (m.items || []).filter(function (p) { return p && p.price > 0; }).map(function (p) {
-        return '<a class="mcard" href="/p/' + encodeURIComponent(p.id) + '">' +
+        return '<a class="mcard" href="' + BL.url.product(p) + '">' +
           '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)">' +
           (p.disc ? '<span class="pdisc">' + p.disc + '%</span>' : '') + '</div>' +
           '<div class="pr">' + BL.fmt.rp(p.price) + '</div>' +
@@ -118,7 +118,7 @@
       '</div>' +
       '<div class="flash-body">' + flash.items.filter(function (p) { return p && p.price > 0; }).map(function (p) {
         var sold = Math.min(98, Math.max(20, p.soldPct || 40));
-        return '<a class="flash-item" href="/p/' + encodeURIComponent(p.id) + '">' +
+        return '<a class="flash-item" href="' + BL.url.product(p) + '">' +
           '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)">' +
           (p.disc ? '<span class="pdisc">' + p.disc + '%</span>' : '') + '</div>' +
           '<div class="pr">' + BL.fmt.rp(p.price) + '</div>' +
@@ -150,7 +150,7 @@
     el.innerHTML = '<div class="discuss-panel">' +
       '<div class="section-head" style="margin-bottom:12px"><h2>' + esc(d.title || 'Lagi disuka di Blibli') + '</h2></div>' +
       '<div class="discuss-row">' + (d.items || []).map(function (p) {
-        return '<a class="dcard" href="/p/' + encodeURIComponent(p.id) + '">' +
+        return '<a class="dcard" href="' + BL.url.product(p) + '">' +
           '<div class="th"><img src="' + esc(BL.img.medium(p.img)) + '" alt="" loading="lazy" decoding="async" onerror="BL.img.onError(this)"></div>' +
           '<div class="lbl"><span class="pct">' + (p.disc ? 'Hingga ' + p.disc + '%' : 'Harga spesial') + '</span><span class="nm">' + esc(p.name || '') + '</span></div>' +
           '</a>';
@@ -185,7 +185,7 @@
     if (!el || !s || !s.length) return;
     el.innerHTML = '<div class="section-head"><h2>Belanja dari seller favoritmu</h2></div>' +
       '<div class="seller-row">' + s.map(function (x) {
-        return '<a class="scard" href="/p/' + encodeURIComponent(x.id) + '">' +
+        return '<a class="scard" href="' + BL.url.product(x) + '">' +
           '<div class="thumb"><img src="' + esc(BL.img.medium(x.img)) + '" alt="" loading="lazy" onerror="BL.img.onError(this)"></div>' +
           '<div class="brand"><span>' + esc((x.brand || 'B').charAt(0)) + '</span></div>' +
           '<div class="lbl">' + esc(x.label) + '</div></a>';

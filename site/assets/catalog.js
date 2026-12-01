@@ -98,8 +98,14 @@
     var brand = (p.get('brand') || '').split(',')
       .map(function (s) { return decodeSafe(s).trim(); })
       .filter(Boolean);
+    // 源站形态 /c1|/c2|/c3/<alias>/<code> → cat 从路径取
+    var pathCat = '', pathLevel = 0, pathAlias = '';
+    var m = String(location.pathname || '').match(/^\/c([123])\/([^/]+)\/([^/?#]+)/);
+    if (m) { pathLevel = Number(m[1]); pathAlias = decodeSafe(m[2]); pathCat = decodeSafe(m[3]); }
     return {
-      cat: (p.get('cat') || '').trim(),
+      cat: pathCat || (p.get('cat') || '').trim(),
+      catLevel: pathLevel,
+      catAlias: pathAlias,
       sort: sort,
       page: Math.max(1, parseInt(p.get('page'), 10) || 1),
       brand: brand,
@@ -263,7 +269,14 @@
     var fn = flatFind(cats, code);
     if (fn) {
       var lv = Number(fn.level) || 1;
-      return { path: lv === 1 ? [fn] : null, node: fn, level: lv };
+      // 用 flat.parent 链补出完整祖先路径（源站是 Home › c1 › c2 › 当前）
+      var chain = [];
+      var cur = fn, guard = 0;
+      while (cur && guard++ < 6) {
+        chain.unshift(cur);
+        cur = cur.parent ? (flatFind(cats, cur.parent) || null) : null;
+      }
+      return { path: chain, node: fn, level: lv };
     }
     return { path: null, node: null, level: 1 };
   }
@@ -381,7 +394,7 @@
 
   function rootTile(r) {
     var kids = (r.children || []).slice(0, 4);
-    return '<a class="cat-tile" href="/catalog?cat=' + encodeURIComponent(r.code) + '">' +
+    return '<a class="cat-tile" href="' + BL.url.cat(r.code, r.alias, r.level || 1) + '">' +
       '<span class="ic" aria-hidden="true">' + emojiFor(r) + '</span>' +
       '<b>' + esc(r.name) + '</b>' +
       '<span class="n">' + BL.fmt.num(Number(r.count) || 0) + ' produk</span>' +
@@ -420,7 +433,7 @@
       renderHero(code, name);
 
       if (!hit.ok) {
-        renderCrumb(loc.level === 1 ? loc.node : null, name, code);
+        renderCrumb(loc, name, code);
         renderIcons(loc, cats, code, loc.level === 1 ? loc.node : null);
         $('#filters').innerHTML = '<div class="filter-box"><h4>Filter</h4><div class="f-empty">Belum ada data.</div></div>';
         $('#listing-head').innerHTML = '<h1>' + esc(name) + '</h1><span class="cnt">0 produk</span>';
@@ -433,7 +446,7 @@
       loadProducts(hit.data, code).then(function (list) {
         if (my !== seq) return;
         var root = rootFor(loc, list, cats, code);
-        renderCrumb(root, name, code);
+        renderCrumb(loc, name, code);
         renderIcons(loc, cats, code, root);
         paintFilters(list);
         paintResults(list, name);
@@ -441,12 +454,19 @@
     });
   }
 
-  function renderCrumb(root, name, code) {
+  /* 面包屑：Home › c1 › c2 › … › 当前（每级都链到真实的 /cN/<alias>/<code>） */
+  function renderCrumb(loc, name, code) {
     var parts = ['<a href="/">Home</a>'];
-    if (root && root.code && root.code !== code) {
-      parts.push('<a href="/catalog?cat=' + encodeURIComponent(root.code) + '">' + esc(root.name) + '</a>');
+    var chain = (loc && loc.path) ? loc.path.slice() : [];
+    // 末级就是当前类目时不要重复渲染
+    if (chain.length && chain[chain.length - 1].code === code) chain.pop();
+    chain.forEach(function (n) {
+      parts.push('<a href="' + BL.url.cat(n.code, n.alias, n.level || chain.indexOf(n) + 1) + '">' + esc(n.name) + '</a>');
+    });
+    if (loc && loc.node && loc.node.code === code && loc.level === 1 && !chain.length) {
+      // 一级类目自身
     }
-    parts.push('<span aria-current="page">' + esc(name) + '</span>');
+    parts.push('<span aria-current="page">' + esc(name || code) + '</span>');
     $('#crumb').innerHTML = parts.join('<span class="sep">›</span>');
   }
 
@@ -495,7 +515,7 @@
     sibs = sibs.filter(function (s) { return s && s.code !== code; }).slice(0, 12);
     if (!sibs.length) { box.innerHTML = ''; return; }
     box.innerHTML = sibs.map(function (s) {
-      return '<a href="/catalog?cat=' + encodeURIComponent(s.code) + '">' +
+      return '<a href="' + BL.url.cat(s.code, s.alias, s.level || 2) + '">' +
         '<span class="ic" aria-hidden="true">' + emojiFor(s) + '</span>' +
         '<span>' + esc(s.name) + '</span></a>';
     }).join('');

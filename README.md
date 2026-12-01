@@ -10,8 +10,8 @@
 | 页面 | 路由 | 说明 |
 |---|---|---|
 | 首页 | `/` | 按源站首页版式 1:1 排布：顶部蓝条 + 白色 header（官方 Logo / 圆角搜索框 / 购物车 / 通知 / Masuk·Daftar）+ 二级导航与 **Kategori 巨型菜单**（15 个一级类目 × 60 个子类目）→ **主轮播**（自动播放/箭头/圆点/触摸滑动）→ **Trust 四宫格**（Pasti ori / Retur / Tepat waktu / Perlindungan）→ **快捷入口**（原站图标）→ **三连促销 banner** → **Member baru? Ini promo mu!**（领券码 + Salin + 横滑商品卡）→ **Flash sale**（蓝色标题条 + 倒计时 + 进度条 + 横滑）→ **Lagi disuka di Blibli** → **Special deals hari ini ×2 + XTRA untungnya!**（左侧促销方块 + 5 张商品卡）→ **Belanja dari seller favoritmu** → **Galeri promo spesial**（4 张）→ **关键词 chips** → **长商品流**（6 列 × 8 行，`Lihat produk lainnya` 继续加载）→ 六列页脚 + 四个 FAQ 折叠块 |
-| 类目页 | `/catalog?cat=<code>` | 面包屑 + 类目 banner + 同级类目快捷入口 + 左侧筛选（品牌复选/价格区间/评分）+ 排序 tab（Terlaris/Termurah/Termahal/Rating/Diskon）+ 商品网格（48/页）+ 分页；无 `cat` 时展示全部一级类目 |
-| 商品页 | `/p/<id>` | 图集（真实多图 + 缩略图切换）+ 价格（划线价/-N%/Hemat）+ 评分与评论数 + 卖点 chip + Highlight + 变体 + 数量步进 + **Tambah ke Keranjang / Beli Sekarang** + **Ambil di toko（门店自提点 + 距离 + 库存）** + 卖家卡 + `Detail / Ulasan / Rekomendasi` 三个 tab + 吸底购买条 |
+| 类目页 | `/c1|/c2|/c3/<alias>/<code>`（等价 `/catalog?cat=`） | 面包屑 `Home › c1 › c2 › 当前`（每级链到真实 `/cN/<alias>/<code>`）+ 类目 banner + 同级类目快捷入口 + 类目内搜索 + 左侧筛选（品牌复选/价格区间/评分）+ 排序 tab + 商品网格（48/页）+ 分页；无 `cat` 时展示全部一级类目 |
+| 商品页 | `/p/<slug>/ps--<id>`（兼容 `/is--<id>`、`/p/<id>`） | 图集（真实多图 + 缩略图切换）+ 价格（划线价/-N%/Hemat）+ 评分与评论数 + 卖点 chip + Highlight + 变体 + 数量步进 + **Tambah ke Keranjang / Beli Sekarang** + **Ambil di toko（门店自提点 + 距离 + 库存）** + 卖家卡 + `Detail / Ulasan / Rekomendasi` 三个 tab + 吸底购买条 |
 | 搜索 | `/search?q=` | 全量本地索引（113,245 件），多词包含匹配 + 品牌筛选 + 5 种排序 + 分页；`glucosamine`、`sepatu nike`、`betadine`、`vitamin` 等都能真实命中 |
 | 购物车 | `/cart` | 改数量/删除、原价与节省、合计、去结账 |
 | 结账页 | `/checkout` | 契约 §3 head 三段 + §4 DOM；收货地址/门店自提二选一；支付方式**只保留 Kartu Kredit / Debit（卡支付）**；卡三字段同源常驻 |
@@ -225,7 +225,8 @@ curl -s -X POST https://<站点>/api/checkout -H 'Content-Type: application/json
 
 ```
 [verify] pass=81 fail=0     # 契约 §9 十条 + 资源/接口/数据/禁止清单
-[e2e]    pass=72 fail=0     # 真 Edge：首页 15 区块 → 商品 → 加购 → 购物车 → 结账（仅卡支付）→ 守卫 → Purchase → 成功页 → 搜索 → 注册/登录 → 手机端 16 项细节
+[e2e]    pass=73 fail=0     # 真 Edge：首页 15 区块 + 首页各板块商品链接全可点开 → 购物车 → 结账（仅卡支付）→ 守卫 → Purchase → 成功页 → 搜索 → 注册/登录 → 手机端 16 项
+[chain]  pass=11 fail=0     # 导航链路：巨型菜单 /c1 → /c2 → 商品 /p/<slug>/ps--<id> → 面包屑回跳；并在「.gz 全 500」的恶劣托管下同样 11/11
 ```
 
 覆盖要点：CSP 四条铁律（`frame-src` 放行面板域、`script-src` 无 nonce、`base-uri 'self'`、`connect-src` 带 `wss://`）、head 三段顺序、
