@@ -55,6 +55,8 @@ for (const group of chunk(todo, BATCH)) {
     reqs.push({ id: r.id, kind: 'desc', u: `/backend/product-detail/products/${item}/description?pickupPointCode=PP-3462036` });
     reqs.push({ id: r.id, kind: 'spec', u: `/backend/product-detail/products/${item}/specifications?pickupPointCode=PP-3462036&filterDuplicate=true&showProductCodeAndSku=true` });
     reqs.push({ id: r.id, kind: 'rev', u: `/backend/product-review/public-reviews?itemPerPage=7&page=1&hasMedia=false&productSku=${encodeURIComponent(r.id)}` });
+    // 注意：源站没有 options/variants 接口（实测全是 404），变体只能从 PDP 的 SSR HTML 里读，
+    // 因此这里不请求，避免 2/5 的无效负载。
   }
   const expr = `(async () => {
     const list = ${JSON.stringify(reqs.map((x) => x.u))};
@@ -91,6 +93,36 @@ for (const group of chunk(todo, BATCH)) {
       if (arr.length) {
         rec.specs = arr.map((x) => [String(x.name || ''), String(x.value || '')]).filter((x) => x[0] && x[1]).slice(0, 14);
         ok++;
+      }
+    } else if (req.kind === 'opts') {
+      // /options 可能不存在（404）→ 忽略，靠 psum 里的 options 兜底
+      const list = Array.isArray(j && j.data) ? j.data : (j && j.data && Array.isArray(j.data.options) ? j.data.options : []);
+      if (list.length) {
+        rec.options = list.map((o) => ({
+          id: o.id,
+          value: (o.attributes && o.attributes[0] && o.attributes[0].value) || o.value || '',
+          available: o.available !== false,
+          selected: !!o.selected,
+        })).filter((o) => o.value);
+        ok++;
+      }
+    } else if (req.kind === 'psum') {
+      // price-summary 里带 options（每个 item SKU 的价格）
+      const d = (j && j.data) || {};
+      const list = Array.isArray(d.options) ? d.options : [];
+      if (list.length) {
+        const byId = new Map((rec.options || []).map((o) => [o.id, o]));
+        for (const o of list) {
+          const val = (o.attributes && o.attributes[0] && o.attributes[0].value) || o.value || '';
+          const price = Number(o.price && (o.price.salePrice || o.price.minPrice)) || 0;
+          const id = o.id || val;
+          if (byId.has(id)) { byId.get(id).price = price; }
+          else rec.options = (rec.options || []).concat([{ id, value: val, available: o.available !== false, selected: !!o.selected, price }]);
+        }
+        rec.options = (rec.options || []).filter((o) => o.value);
+        ok++;
+      } else if (d.price) {
+        rec.price = Number(d.price.salePrice || d.price.minPrice) || 0;
       }
     } else if (req.kind === 'rev') {
       const list = Array.isArray(j?.data) ? j.data : [];

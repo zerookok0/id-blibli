@@ -191,12 +191,19 @@
       ? 'Stok tersedia: ' + BL.fmt.num(stockRaw)
       : (typeof stockRaw === 'string' && stockRaw.trim() ? stockRaw.trim() : 'Stok tersedia');
 
-    var varsRaw = Number(card.vars) || Number(d.vars) || Number(d.itemCount) || 0;
-    var vars = [];
-    if (varsRaw > 1) {
-      var n = clamp(Math.ceil(varsRaw), 3, 5);
-      for (var i = 1; i <= n; i++) vars.push(i + ' pcs');
-    }
+    /* 变体：只用源站真实数据（detail.options 里的 item SKU + 各自价格）
+       itemCount 是「卖家报价条数」，不是规格数，绝不能拿来编造 1pcs/5pcs */
+    var opts = arr(d && d.options).filter(function (o) { return o && o.value; });
+    var variants = opts.map(function (o) {
+      return {
+        id: o.id,
+        label: String(o.value),
+        available: o.available !== false,
+        selected: !!o.selected,
+        price: Number(o.price) || 0,
+      };
+    });
+    var offerCount = Number(d && d.itemCount) || Number(card.vars) || 0;
 
     var m = {
       id: card.id,
@@ -231,7 +238,9 @@
       merchantRating: num(merchant.rating, rating),
       merchantInitial: (mName.replace(/^Toko\s+/i, '').charAt(0) || 'B').toUpperCase(),
       stockTxt: stockTxt,
-      vars: vars,
+      variants: variants,
+      hasVariantPrices: variants.some(function (v) { return v.price > 0; }),
+      offerCount: offerCount,
     };
     m.highlights = highlightsOf(m);
     m.descParas = descParas(d, m);
@@ -312,11 +321,24 @@
       m.highlights.map(function (t) { return '<li>' + BL.icon.check + '<span>' + esc(t) + '</span></li>'; }).join('') +
       '</ul></div>';
 
-    if (m.vars.length) {
-      h += '<div class="opt-block"><h5>Ukuran</h5><div class="opt-list" id="pdp-opts">' +
-        m.vars.map(function (v, i) {
-          return '<button type="button" class="opt' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + esc(v) + '</button>';
+    /* 变体：仅当源站给出真实选项（且带各自价格）时才渲染可切换的 chip */
+    if (m.variants.length > 1 && m.hasVariantPrices) {
+      h += '<div class="opt-block"><h5>Variasi</h5><div class="opt-list" id="pdp-opts">' +
+        m.variants.map(function (v, i) {
+          return '<button type="button" class="opt' + (v.selected || (!m.variants.some(function (x) { return x.selected; }) && i === 0) ? ' on' : '') +
+            '"' + (v.available ? '' : ' disabled') + ' data-i="' + i + '" data-price="' + (v.price || '') + '">' +
+            esc(v.label) + (v.available ? '' : ' · habis') + '</button>';
         }).join('') + '</div></div>';
+    } else if (m.variants.length > 1) {
+      // 有多个变体但拿不到各变体价格：只做说明，不给可点的假选项
+      h += '<div class="opt-block"><h5>Variasi</h5>' +
+        '<div class="variant-note">' + m.variants.length + ' variasi tersedia (' +
+        esc(m.variants.map(function (v) { return v.label; }).slice(0, 4).join(', ')) +
+        (m.variants.length > 4 ? ', …' : '') + ') · harga tiap variasi berbeda, cek di halaman seller</div></div>';
+    } else if (m.offerCount > 1) {
+      // itemCount = 卖家报价条数，不是规格数
+      h += '<div class="opt-block"><h5>Penawaran</h5>' +
+        '<div class="variant-note">' + esc(String(m.offerCount)) + ' penawaran dari seller berbeda · harga bisa berbeda per seller</div></div>';
     }
 
     /* 源站：优惠券区块（手机端在变体下方） */
@@ -483,8 +505,17 @@
     if (!box) return;
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-i]');
-      if (!b) return;
+      if (!b || b.disabled) return;
       BL.$$('button[data-i]', box).forEach(function (x) { x.classList.toggle('on', x === b); });
+      // 真实变体价格：切换后同步 PDP 价格与吸底总价
+      var p = Number(b.getAttribute('data-price')) || 0;
+      if (p > 0 && state.m) {
+        state.m.price = p;
+        var el = document.querySelector('.pdp-price');
+        if (el) el.innerHTML = '<span class="cur">Rp</span>' + BL.fmt.num(p);
+        paintStickyTotal();
+        BL.toast('Variasi: ' + (b.textContent || '').trim() + ' · ' + BL.fmt.rp(p));
+      }
     });
   }
 
@@ -633,14 +664,13 @@
     renderRekomendasi(m);
   }
 
-  /* 手机端：源站在图集下方的「Disediakan Blibli · Pasti ori · Gratis retur」灰条 */
+    /* 手机端：源站在图集下方的「Disediakan Blibli · Pasti ori · Gratis retur」灰条 */
   function mobileTrustHtml(m) {
     return '<div class="m-trust">' +
       '<span>' + SVG.truck + 'Disediakan Blibli</span><i>·</i>' +
       '<span>🛡️ Pasti ori</span><i>·</i><span>↩️ Gratis retur 15 hari</span>' +
       '</div>';
   }
-
   /* 手机端：固定底部三键（聊天 / Beli sekarang / Tambah ke Bag），源站高 72 */
   function mobileBarHtml() {
     return '<div class="m-bar">' +
@@ -695,9 +725,16 @@
       // 先读 pd 桶（约 1/64 全量，明文 JSON），拿不到再回落全量索引
       BL.data.pd(ID).catch(function () { return null; }),
       catMapPromise,
+      // 热卖专区：这 100 件在首页是 5 折价，商品页必须同价（否则卡片与详情页价格不一致）
+      BL.data.json('/data/hot100.json').catch(function () { return null; }),
     ]).then(function (r0) {
       var detail = r0[0] || null;
       var catMap = r0[1] || new Map();
+      var hot = r0[2];
+      // 5 折价在构建时就写死了，这里离线算出，避免把促销价当日常价
+      var HOT = {};
+      if (hot && hot.items) hot.items.forEach(function (x) { HOT[x.id] = x; });
+      window.__HOT_ITEM__ = HOT;
       if (detail && detail.id) return { card: detail, detail: detail, catMap: catMap };
       return BL.index.byId(ID).then(function (c) { return { card: c, detail: detail, catMap: catMap }; })
         .catch(function (e) { return { err: e }; });
@@ -717,7 +754,16 @@
 
       state.card = pack.card;
       state.detail = detail;
+      // 热卖专区的 100 件：价格与首页一致（源站价 5 折，划线价 = 源站价）
+      var hotItem = (window.__HOT_ITEM__ || {})[pack.card.id];
+      if (hotItem) {
+        pack.card = Object.assign({}, pack.card, {
+          price: hotItem.price, list: hotItem.src,
+          img: pack.card.img || hotItem.img, slug: pack.card.slug || hotItem.s,
+        });
+      }
       var m = buildModel(pack.card, detail, catMap);
+      if (hotItem) m.hotDeal = true;
       render(m);
       try { BL.pixel.viewContent(pack.card); } catch (e) {}
     }).catch(function (e) {

@@ -32,9 +32,7 @@
 
   function shippingFor(items, mode) {
     if (!items.length) return 0;
-    if (mode === 'pickup') return 0;
-    var sub = items.reduce(function (n, i) { return n + i.price * i.qty; }, 0);
-    return sub >= 300000 ? 0 : 15000; // 满 30 万印尼盾免运费，否则 15.000
+    return 0; // 本站全场免运费（Gratis ongkir）
   }
 
   function paint() {

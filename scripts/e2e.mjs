@@ -346,7 +346,7 @@ const hot = JSON.parse(await run(`(function(){
 ok('热卖专区已渲染', hot.cards > 0, String(hot.cards));
 ok('热卖专区标注 100 件', /100/.test(hot.total), hot.total);
 ok('热卖折扣价 = 源站价 5 折', (function () {
-  const n = (s) => Number(String(s).replace(/[^\d]/g, '')) || 0;
+  const n = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
   return Math.abs(n(hot.price) * 2 - n(hot.src)) <= 100;
 })(), `${hot.price} vs ${hot.src}`);
 ok('热卖卡有 50% 角标', hot.badge === '50%', hot.badge);
@@ -447,6 +447,42 @@ ok('商品页优惠券区块', /Pakai voucher/i.test(mPdp.voucher), mPdp.voucher
 ok('商品页信任条可见', mPdp.trust === 'flex', String(mPdp.trust));
 ok('商品页底部三键', mPdp.bar === 'flex' && mPdp.barBtns.length === 3, `${mPdp.bar} / ${mPdp.barBtns.join(',')}`);
 ok('手机端隐藏桌面两枚按钮', mPdp.desktopActions === 'none', String(mPdp.desktopActions));
+
+// 回归：变体不能是编造的「1 pcs/5 pcs」，且不能出现同价不同规格
+await goto(BASE + '/p/FAM-70080-07573/ps--FAM-70080-07573', 8000);
+const varCheck = JSON.parse(await run(`(function(){
+  var opts = document.querySelectorAll('#pdp-opts button');
+  var note = document.querySelector('.variant-note');
+  var labels = [...opts].map(function(b){return b.textContent.trim();});
+  return JSON.stringify({
+    clickable: labels,
+    fakePcs: labels.filter(function(l){ return /^\\d+\\s*pcs$/i.test(l); }).length,
+    note: note ? note.textContent.trim() : '',
+    price: (document.querySelector('.pdp-price')||{}).textContent || ''
+  });
+})()`));
+ok('商品页没有编造的 pcs 变体', varCheck.fakePcs === 0, varCheck.clickable.join(' / '));
+ok('无变体价格时只给说明不给可点选项', varCheck.clickable.length === 0 && /penawaran dari seller/.test(varCheck.note), varCheck.note.slice(0, 40));
+
+// 回归：热卖专区商品在详情页必须同价（源站价 5 折）
+const hotFirst = JSON.parse(await run(`fetch('/data/hot100.json').then(function(r){return r.text();})`)).items[0];
+await goto(BASE + '/p/' + (hotFirst.s || hotFirst.id) + '/ps--' + hotFirst.id, 8000);
+const hotPdpPrice = await run(`(document.querySelector('.pdp-price')||{}).textContent || ''`);
+const num = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
+ok('热卖商品详情页与首页同价（5 折）', num(hotPdpPrice) === hotFirst.price, `${hotPdpPrice} vs ${hotFirst.price}`);
+
+// 回归：全场免运费
+await run(`localStorage.setItem('bl_cart', JSON.stringify([{id:'T1',name:'Test',price:10000,list:20000,img:'',qty:1,brand:'',mid:''}]))`);
+await goto(BASE + '/checkout', 6000);
+const ship = JSON.parse(await run(`JSON.stringify({
+  ship: (document.getElementById('co-ship')||{}).textContent || '',
+  sub: (document.getElementById('co-sub')||{}).textContent || '',
+  total: (document.getElementById('bp-total')||{}).textContent || '',
+  hint: (document.querySelector('#opt-ship span')||{}).textContent || ''
+})`));
+ok('结账页运费为 Gratis', ship.ship === 'Gratis', ship.ship);
+ok('合计 = 小计（无运费加成）', ship.sub === ship.total, `${ship.sub} vs ${ship.total}`);
+ok('配送方式标注免运费', /Gratis ongkir/i.test(ship.hint), ship.hint);
 
 await send('Emulation.clearDeviceMetricsOverride');
 

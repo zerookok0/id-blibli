@@ -407,6 +407,8 @@ img.long-banner { display: block; width: 100%; aspect-ratio: 1200 / 170; object-
 .pdp-ship svg { flex: none; color: var(--muted); }
 .pdp-ship i { margin-left: auto; font-style: normal; color: var(--muted-2); font-size: 16px; }
 
+.variant-note { font-size: 12.5px; line-height: 18px; color: var(--muted); background: #f7f8fa; border-radius: 8px; padding: 9px 11px; }
+.opt:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
 .opt-block { margin: 14px 0; }
 .opt-block h5 { font-size: 13px; margin-bottom: 8px; }
 .opt-list { display: flex; gap: 8px; flex-wrap: wrap; }
