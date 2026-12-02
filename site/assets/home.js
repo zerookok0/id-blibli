@@ -48,10 +48,13 @@
     }, { passive: true });
   }
 
-  /* ------------------------------------------------------------- 2. Trust */
-  function renderTrust(items) {
-    BL.$('#trust').innerHTML = (items || []).map(function (t) {
-      return '<div>' + BL.icon.check + '<span>' + esc(t) + '</span></div>';
+  /* ------------------------------------------------------------- 2. Trust（源站用真实图标） */
+  function renderTrust(items, icons) {
+    BL.$('#trust').innerHTML = (items || []).map(function (t, i) {
+      var ic = (icons || [])[i];
+      return '<div>' + (ic
+        ? '<img class="ti" src="' + esc(ic) + '" alt="" loading="lazy" onerror="BL.img.onError(this)">'
+        : BL.icon.check) + '<span>' + esc(t) + '</span></div>';
     }).join('');
   }
 
@@ -66,14 +69,13 @@
     }).join('');
   }
 
-  /* ------------------------------------------------------- 4. 促销 banner（源站是一整条，三格拼图） */
-  function renderPromoRow(list) {
+  /* --------------------------------------- 4. 通栏长 banner（源站 Histeria 12.12） */
+  function renderLongBanner(b) {
     var el = BL.$('#sec-promo');
-    if (!el || !list || !list.length) return;
-    var b = list[0];
-    el.innerHTML = '<div class="promo-row single">' +
-      '<a class="promo-banner" href="' + esc(b.href) + '"><img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" onerror="BL.img.onError(this)"></a>' +
-      '</div>';
+    if (!el || !b || !b.img) return;
+    el.innerHTML = '<a class="promo-row single" href="' + esc(b.href || '/catalog') + '">' +
+      '<img class="long-banner" src="' + esc(b.img) + '" alt="' + esc(b.alt || 'Promo') + '" loading="lazy" onerror="BL.img.onError(this)">' +
+      '</a>';
   }
 
   /* ----------------------------------------------------------- 5. Member baru */
@@ -84,7 +86,9 @@
       '<div class="head"><h2>' + esc(m.title) + '</h2><a class="more" href="' + esc(m.more || '/register') + '">Selengkapnya</a></div>' +
       '<div class="body">' +
       '<div class="gift">' +
-      '<span class="ico">🎁</span>' +
+      (m.icon
+        ? '<img class="gico" src="' + esc(m.icon) + '" alt="" loading="lazy" onerror="BL.img.onError(this)">'
+        : '<span class="ico">🎁</span>') +
       '<div class="cb">' + esc(m.cashback) + '<br><b>' + esc(m.amount) + '</b></div>' +
       '<div class="code">' + esc(m.code) + ' <span>ⓘ</span></div>' +
       '<button class="btn sm ghost" type="button" id="copy-code">Salin</button>' +
@@ -192,14 +196,23 @@
       }).join('') + '</div>';
   }
 
-  /* -------------------------------------------- 12. Galeri promo spesial */
-  function renderGallery(g) {
-    var el = BL.$('#sec-gallery');
-    if (!el || !g || !g.length) return;
-    el.innerHTML = '<div class="section-head"><h2>Galeri promo spesial</h2></div>' +
-      '<div class="gallery-grid">' + g.map(function (b) {
-        return '<a href="' + esc(b.href) + '"><img src="' + esc(b.img) + '" alt="' + esc(b.alt || '') + '" loading="lazy" onerror="BL.img.onError(this)"></a>';
-      }).join('') + '</div>';
+  /* --------------------------------------- 12. 页脚真实 logo 条（支付/物流/应用/品牌） */
+  function renderFooterLogos(h) {
+    var el = BL.$('#footer-logos');
+    if (!el) return;
+    var pay = h.footerLogos || [];
+    var brand = h.footerBrands || [];
+    var block = function (title, list) {
+      if (!list.length) return '';
+      return '<div class="fl-block"><h6>' + esc(title) + '</h6><div class="fl-row">' +
+        list.map(function (x) {
+          return '<img src="' + esc(x.src) + '" alt="' + esc(x.alt || '') + '" loading="lazy" onerror="BL.img.onError(this)">';
+        }).join('') + '</div></div>';
+    };
+    el.innerHTML = block('Metode pembayaran', pay.slice(0, 6)) +
+      block('Jasa pengiriman', pay.slice(6)) +
+      block('Download aplikasi', []) +
+      block('Blibli Family', brand);
   }
 
   /* ------------------------------------------------------ 13. 关键词 chips */
@@ -230,15 +243,15 @@
   /* ---------------------------------------------------------------- 启动 */
   BL.data.home().then(function (h) {
     renderHero(h.banners || []);
-    renderTrust(h.trust);
+    renderTrust(h.trust, h.trustIcons);
     renderQuick(h.quick);
-    renderPromoRow(h.promoRow);
-    renderMember(h.member);
+    renderLongBanner(h.longBanner);
+    renderMember(Object.assign({}, h.member, { icon: h.memberIcon }));
     renderFlash(h.flash);
     renderDiscuss(h.discuss);
     renderDeals(h.deals);
     renderSellers(h.sellers);
-    renderGallery(h.gallery);
+    renderFooterLogos(h);
     renderChips(h.keywords);
     renderFeed(h.feed);
     var btn = BL.$('#feed-more');

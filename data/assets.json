@@ -1,0 +1,62 @@
+{
+  "_note": "从源站首页 HTML 里挖出来的真实素材（raw/siva-order.json 的整理结果），全部在 static-src.com 上可直接访问",
+  "hero": [
+    "https://www.static-src.com/siva/asset/11_2026/enfa-bbd-nov30-Carousel_2000x500.png",
+    "https://www.static-src.com/siva/asset/11_2026/FM-Wellness-Day-Nov_HP-desktop.jpg",
+    "https://www.static-src.com/siva/asset/11_2026/crtv20682_hp-desktop_javina_11_26.jpg"
+  ],
+  "heroAlt": ["Blibli Big Brand Day", "Wellness Day", "Promo pilihan minggu ini"],
+  "longBanner": "https://www.static-src.com/siva/asset/11_2026/Teaser-30NOV_DESKTOP_LongBanner-Histeria12.12_first-frame.png",
+  "trust": [
+    { "img": "https://www.static-src.com/siva/asset/08_2026/blue-manifesto-guaranteed-original.png", "label": "Pasti ori" },
+    { "img": "https://www.static-src.com/siva/asset/08_2026/blue-manifesto-free-return.png", "label": "Retur alasan apa pun" },
+    { "img": "https://www.static-src.com/siva/asset/08_2026/blue-manifesto-on-time-guarantee.png", "label": "Jaminan tepat waktu" },
+    { "img": "https://www.static-src.com/siva/asset/08_2026/blue-manifesto-free-protection.png", "label": "Gratis perlindungan lengkap" }
+  ],
+  "quick": [
+    { "icon": "https://www.static-src.com/siva/asset/09_2026/pi.bills-topups36x36.png", "label": "Tagihan & Isi ulang" },
+    { "icon": "https://www.static-src.com/siva/asset/09_2026/widget-credit-card-bcaxbliblitiket-2x.png", "label": "Cashback s.d 100rb" },
+    { "icon": "https://www.static-src.com/siva/asset/08_2026/SMARTMOVE-WHT-190826_compressed-1.gif", "label": "Diskon s.d 2jt" },
+    { "icon": "https://www.static-src.com/siva/asset/08_2026/JSD-Widget.png", "label": "Diskon s.d. 500rb" },
+    { "icon": "https://www.static-src.com/siva/asset/09_2025/04-widget-DBE-Bliblimart.png", "label": "Bliblimart" },
+    { "icon": "https://www.static-src.com/siva/asset/09_2025/05-widget-DBE-Elektronik.png", "label": "Gadget & Elektronik" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/dbe-sports.png", "label": "Sports" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/affiliatenormal.png", "label": "Komisi s.d. 75rb" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/tukar-tambahnormal.png", "label": "Tukar Tambah" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/financenormal.png", "label": "Keuangan" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/paylaternormal.png", "label": "PayLater" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/bank-promonormal.png", "label": "Promo bank" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/home-livingnormal.png", "label": "Home & Living" },
+    { "icon": "https://www.static-src.com/siva/asset/07_2026/healthnormal.png", "label": "Blibli Health" },
+    { "icon": "https://www.static-src.com/siva/asset/10_2026/pasti-lokal-3.png", "label": "Pasti Lokal" },
+    { "icon": "https://www.static-src.com/siva/asset/09_2026/pi.all-promos36x36.png", "label": "Semua promo" },
+    { "icon": "https://www.static-src.com/siva/asset/09_2026/pi.all-category36x36.png", "label": "Lihat semua" }
+  ],
+  "memberIcon": "https://www.static-src.com/siva/asset/04_2025/gifnewuserzone.gif",
+  "footerLogos": [
+    { "src": "https://www.static-src.com/siva/asset/11_2023/payment-security-master-card.png", "alt": "MasterCard" },
+    { "src": "https://www.static-src.com/siva/asset/11_2023/payment-security-visa.png", "alt": "Visa" },
+    { "src": "https://www.static-src.com/siva/asset/11_2023/payment-security-jcb.png", "alt": "JCB" },
+    { "src": "https://www.static-src.com/siva/asset/11_2023/payment-security-amex.png", "alt": "AmEx" },
+    { "src": "https://www.static-src.com/siva/asset/11_2023/payment-security-norton.png", "alt": "Norton" },
+    { "src": "https://www.static-src.com/siva/asset/10_2023/blibli-pay-new.png", "alt": "Blibli Pay" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/BES.png", "alt": "Blibli Express" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/JNE.png", "alt": "JNE" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/Sicepat.png", "alt": "SiCepat" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/Anteraja.png", "alt": "AnterAja" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/Ninjavan.png", "alt": "Ninja Xpress" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/JnT.png", "alt": "J&T Express" },
+    { "src": "https://www.static-src.com/siva/asset/03_2023/Kerry.png", "alt": "Kerry Express" },
+    { "src": "https://www.static-src.com/siva/asset/07_2024/google-app-store.png", "alt": "Google Play" },
+    { "src": "https://www.static-src.com/siva/asset/07_2024/apple-apps-store.png", "alt": "App Store" },
+    { "src": "https://www.static-src.com/siva/asset/07_2024/huawei-app-store.png", "alt": "AppGallery" }
+  ],
+  "footerBrands": [
+    { "src": "https://www.static-src.com/siva/asset/07_2025/RANCH.png", "alt": "Ranch Market" },
+    { "src": "https://www.static-src.com/siva/asset/07_2025/BLIBLI-OMG.png", "alt": "Blibli OMG" },
+    { "src": "https://www.static-src.com/siva/asset/07_2025/HELLO.png", "alt": "Hello Store" },
+    { "src": "https://www.static-src.com/siva/asset/07_2025/FAS.png", "alt": "FAS" },
+    { "src": "https://www.static-src.com/siva/asset/07_2025/BfB.png", "alt": "BFB" },
+    { "src": "https://www.static-src.com/siva/asset/12_2023/tiket-com.png", "alt": "Blibli Tiket" }
+  ]
+}

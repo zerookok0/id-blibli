@@ -74,10 +74,10 @@ const home = JSON.parse(await run(`JSON.stringify({
   logo: !!document.querySelector('.logo img'),
   quick: document.querySelectorAll('.quick a').length,
   deals: document.querySelectorAll('.deals-row').length,
-  promo: document.querySelectorAll('.promo-banner').length,
+  promo: document.querySelectorAll('img.long-banner').length,
   discuss: document.querySelectorAll('.dcard').length,
   sellers: document.querySelectorAll('.scard').length,
-  gallery: document.querySelectorAll('.gallery-grid a').length,
+  gallery: document.querySelectorAll('#footer-logos img').length,
   keys: document.querySelectorAll('.chip-key').length,
   feed: document.querySelectorAll('#feed-grid .pcard').length,
   navCats: document.querySelectorAll('#mega-roots a').length
@@ -87,14 +87,55 @@ ok('首页商品卡 ≥ 40', home.cards >= 40, String(home.cards));
 ok('Flash Sale 区块存在', home.flash);
 ok('Logo 已渲染', home.logo);
 ok('快捷入口 ≥ 8', home.quick >= 8, String(home.quick));
-ok('促销 banner 存在', home.promo >= 1, String(home.promo));
+ok('通栏长 banner 存在', home.promo >= 1, String(home.promo));
 ok('Special deals/XTRA 区块 = 3', home.deals === 3, String(home.deals));
 ok('Lagi disuka 卡片 ≥ 6', home.discuss >= 6, String(home.discuss));
 ok('Seller favorit 卡 ≥ 4', home.sellers >= 4, String(home.sellers));
-ok('Galeri promo = 4', home.gallery === 4, String(home.gallery));
+ok('页脚 logo 条存在', home.gallery > 0, String(home.gallery));
 ok('关键词 chips ≥ 8', home.keys >= 8, String(home.keys));
 ok('长商品流首屏 ≥ 40', home.feed >= 40, String(home.feed));
 ok('巨型菜单类目 ≥ 8', home.navCats >= 8, String(home.navCats));
+
+// 首页图片：不允许整块重复 + 不允许加载失败（用户反馈过的两个问题）
+const imgAudit = JSON.parse(await run(`(function(){
+  var sel = {
+    hero: '.hero-slide img', trust: '.trust .ti', quick: '.quick img',
+    member: '.mcard img', flash: '.flash-item img', discuss: '.dcard img',
+    deals: '.deals-row .pcard img', sellers: '.scard img', feed: '#feed-grid .pcard img',
+    longBanner: 'img.long-banner'
+  };
+  var count = {}, where = {}, failed = [], counts = {};
+  Object.keys(sel).forEach(function (k) {
+    var imgs = [...document.querySelectorAll(sel[k])];
+    counts[k] = imgs.length;
+    imgs.forEach(function (i) {
+      if (i.tagName !== 'IMG') return;
+      var src = i.currentSrc || i.src;
+      if (!src) return;
+      count[src] = (count[src] || 0) + 1;
+      where[src] = (where[src] || []).concat([k]);
+      if (i.complete && i.naturalWidth === 0) failed.push(k + ':' + src.slice(-50));
+    });
+  });
+  // 非商品素材（轮播/信任条/快捷入口/长横幅）必须完全唯一
+  var fixedDupes = Object.keys(count).filter(function (s) {
+    var w = where[s].join(',');
+    return count[s] > 1 && /hero|trust|quick|longBanner/.test(w);
+  });
+  // 商品图：不同 SKU 共用同一张图是正常现象，超过 2 次才算异常
+  var overused = Object.keys(count).filter(function (s) { return count[s] > 2; });
+  return JSON.stringify({
+    counts: counts, fixedDupes: fixedDupes.length, overused: overused.length,
+    failed: failed.slice(0, 6), failedTotal: failed.length
+  });
+})()`));
+ok('轮播/信任条/快捷入口/长横幅素材唯一', imgAudit.fixedDupes === 0, String(imgAudit.fixedDupes));
+ok('无图片被重复使用超过 2 次', imgAudit.overused === 0, String(imgAudit.overused));
+ok('首页图片全部加载成功', imgAudit.failedTotal === 0, imgAudit.failed.join(' | '));
+ok('轮播 = 源站 3 张 slide', imgAudit.counts.hero === 3, String(imgAudit.counts.hero));
+ok('Trust 用真实图标', imgAudit.counts.trust >= 4, String(imgAudit.counts.trust));
+ok('快捷入口用真实图标', imgAudit.counts.quick >= 12, String(imgAudit.counts.quick));
+ok('通栏长 banner 存在', imgAudit.counts.longBanner === 1, String(imgAudit.counts.longBanner));
 
 // 首页每个板块的商品链接都必须能点开（回归「点进去空白」）
 const sections = JSON.parse(await run(`JSON.stringify({

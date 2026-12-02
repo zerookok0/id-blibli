@@ -134,7 +134,24 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
 .cat-tiles .pcard .name { min-height: 0; font-size: 12px; font-weight: 600; }
 .cat-tiles .pcard .thumb { width: 100%; }
 
-/* --------------------------------------------------------------- home hero */
+/* 通栏长 banner（源站 Histeria 12.12） */
+a.promo-row.single { display: block; border-radius: 16px; overflow: hidden; }
+img.long-banner { display: block; width: 100%; aspect-ratio: 1200 / 170; object-fit: cover; background: #eef1f5; }
+
+/* trust 真实图标 */
+.trust .ti { width: 22px; height: 22px; object-fit: contain; flex: none; }
+
+/* 会员区图标 */
+.member-panel .gift .gico { width: 42px; height: 42px; object-fit: contain; }
+
+/* 页脚 logo 条 */
+#footer-logos .fl-block { margin-bottom: 16px; }
+#footer-logos h6 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+#footer-logos .fl-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+#footer-logos .fl-row img { height: 26px; width: auto; object-fit: contain; filter: grayscale(.15); }
+#footer-logos .fl-row img:hover { filter: none; }
+
+/* ----------------------------------------------------------- home hero */
 .section { padding: 24px 0 0; }
 .section-head { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
 .section-head h2 { font-size: 20px; font-weight: 600; line-height: 24px; color: var(--ink); }

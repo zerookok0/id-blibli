@@ -41,6 +41,19 @@ const catMeta = JSON.parse(fs.readFileSync(path.join(RAW, 'categories.json'), 'u
 const catName = new Map(catMeta.cats.map((c) => [c.code, c.name]));
 for (const r of catMeta.roots) catName.set(r.code, r.name);
 
+/* 图片可用性白名单（由 scripts/validate-images.mjs 实测生成）：
+   图片 404 的商品不进类目分片、不上首页，避免网格/卡片出现空白图 */
+let IMG_OK = null;
+try { IMG_OK = JSON.parse(fs.readFileSync(path.join(RAW, 'img-ok.json'), 'utf8')); } catch { IMG_OK = null; }
+const CDN_PREFIX = 'https://www.static-src.com/wcsstore/Indraprastha/images/catalog';
+const imgStatus = (p) => {
+  if (!IMG_OK || !p || !p.img) return 200; // 没有校验结果时不拦截
+  const key = p.img[0] === '/' ? CDN_PREFIX + p.img : p.img;
+  const s = IMG_OK[key];
+  return s === undefined ? 200 : s;
+};
+const imgGood = (p) => imgStatus(p) === 200;
+
 /* ------------------------------------------------------------ 读商品清单 */
 const files = fs.readdirSync(path.join(RAW, 'listing')).filter((f) => f.endsWith('.json'));
 console.log('listing files:', files.length);
@@ -101,12 +114,21 @@ const short = (p) => ({
 });
 let catBytes = 0;
 let catDone = 0;
+let catDroppedImg = 0;
 for (const [code, ids] of catProducts) {
+  const picked = [];
+  for (const id of ids) {
+    if (picked.length >= 120) break;
+    const p = products.get(id);
+    if (!p) continue;
+    if (IMG_OK && p.img && imgStatus(p) !== 200) { catDroppedImg++; continue; }
+    picked.push(p);
+  }
   const out = {
     code,
     name: catName.get(code) || code,
     total: ids.length,
-    products: ids.slice(0, 120).map((id) => products.get(id)).filter(Boolean).map(short),
+    products: picked.map(short),
   };
   const s = JSON.stringify(out);
   const gzbuf = zlib.gzipSync(Buffer.from(s, 'utf8'), { level: 9 });
@@ -114,7 +136,7 @@ for (const [code, ids] of catProducts) {
   fs.writeFileSync(path.join(DATA, 'cat', code.replace(/[^\w-]/g, '_') + '.json.gz'), gzbuf);
   if (++catDone % 200 === 0) console.log('  cat', catDone);
 }
-console.log('cat files (gz):', catProducts.size, 'bytes:', (catBytes / 1e6).toFixed(1) + 'MB');
+console.log('cat files (gz):', catProducts.size, 'bytes:', (catBytes / 1e6).toFixed(1) + 'MB', '| 图片失效剔除', catDroppedImg);
 
 /* -------------------------------------------------------------- 搜索/商品索引 */
 const rows = [];
@@ -226,7 +248,15 @@ fs.writeFileSync(path.join(DATA, 'categories.json'), JSON.stringify({
 console.log('root categories:', roots.length, '|', roots.slice(0, 6).map((r) => r.name + '(' + r.children.length + ')').join(', '));
 
 /* ----------------------------------------------------------------- 首页 */
-const all = [...products.values()].filter((p) => p.price >= 10000 && p.img);
+const SIVA = 'https://www.static-src.com/siva/asset';
+
+/* 真实素材（从源站首页 HTML 挖出来，见 data/assets.json） */
+let ASSETS = {};
+try { ASSETS = JSON.parse(fs.readFileSync(path.join(DATA, 'assets.json'), 'utf8')); } catch { ASSETS = {}; }
+
+const allRaw = [...products.values()].filter((p) => p.price >= 10000 && p.img);
+const all = allRaw.filter(imgGood);
+console.log(`可上首页商品（图片实测可用）：${all.length} / ${allRaw.length}`);
 const byDiscount = all
   .filter((p) => p.disc >= 20 && p.disc <= 75 && p.rc >= 5)
   .sort((a, b) => (b.rc - a.rc) || (b.disc - a.disc))
@@ -238,43 +268,56 @@ const byDiscountMix = all
 const byRating = all.filter((p) => p.rc > 20).sort((a, b) => b.rc - a.rc).slice(0, 60);
 const byPopular = all.filter((p) => p.rating >= 4.6 && p.rc > 10).sort((a, b) => b.rc - a.rc).slice(0, 60);
 
-const SIVA = 'https://www.static-src.com/siva/asset';
+/* 首页各区块商品池必须互不重叠：同一个商品（同一张图）不允许出现两次 */
+const _usedOnHome = new Set();
+const take = (pool, n) => {
+  const out = [];
+  for (const p of pool || []) {
+    if (out.length >= n) break;
+    if (!p || _usedOnHome.has(p.id)) continue;
+    _usedOnHome.add(p.id);
+    out.push(p);
+  }
+  return out;
+};
+
 
 /* 首页区块：全部用真实商品/真实促销素材，顺序对齐原站首页 */
 const pool = all.filter((p) => p.rc > 0 || p.disc > 0);
-const byRc = [...all].sort((a, b) => b.rc - a.rc);
+/* 所有上首页的商品都必须图片可用（imgGood 来自 raw/img-ok.json 的实测结果） */
+const byRcAll = [...all].sort((a, b) => b.rc - a.rc);
+const byRc = byRcAll;
+console.log(`首页候选商品（图片实测可用）：${byRc.length}`);
 const slice = (arr, from, n) => arr.slice(from, from + n);
 
 const home = {
   builtAt: Date.now(),
   totalProducts: products.size,
-  /* 1. 主轮播 */
-  banners: [
-    { img: SIVA + '/11_2026/enfa-bbd-nov30-Carousel_2000x500.png', href: '/catalog?sort=discount', alt: 'Blibli Big Deal' },
-    { img: SIVA + '/11_2026/FM-Wellness-Day-Nov_HP-desktop.jpg', href: '/catalog?sort=discount', alt: 'Wellness Day' },
-    { img: SIVA + '/11_2026/crtv20682_hp-desktop_javina_11_26.jpg', href: '/catalog', alt: 'Promo pilihan' },
-    { img: SIVA + '/03_2025/ramadan-c1-LB-kke.jpg', href: '/catalog?cat=53203', alt: 'Kesehatan & Kecantikan' },
-  ],
-  /* 2. Trust 四宫格 */
-  trust: ['Pasti ori', 'Retur alasan apa pun', 'Jaminan tepat waktu', 'Gratis perlindungan lengkap'],
-  /* 3. 快捷入口（用原站图标） */
-  quick: [
-    { label: 'Tagihan & Isi ulang', icon: SIVA + '/07_2019/electricity-postpaid.png', href: '/catalog' },
-    { label: 'Pulsa & Paket Data', icon: SIVA + '/07_2019/data-package.png', href: '/catalog' },
-    { label: 'Voucher Game', icon: SIVA + '/07_2019/game-voucher.png', href: '/catalog' },
-    { label: 'Diskon s.d 2JT', icon: SIVA + '/07_2019/blicash.png', href: '/catalog?sort=discount' },
-    { label: 'Bliblimart', icon: SIVA + '/07_2019/blibli-play.png', href: '/catalog?cat=53400' },
-    { label: 'Gadget & Elektronik', icon: SIVA + '/07_2019/telkom.png', href: '/catalog' },
-    { label: 'Sports', icon: SIVA + '/07_2019/multi-finance.png', href: '/catalog' },
-    { label: 'BPJS & Asuransi', icon: SIVA + '/07_2019/bpjs.png', href: '/catalog' },
-    { label: 'PDAM', icon: SIVA + '/07_2019/water-bill.png', href: '/catalog' },
-  ],
-  /* 4. 三连促销 banner */
-  promoRow: [
-    { img: SIVA + '/11_2026/enfa-bbd-nov30-Carousel_2000x500.png', href: '/catalog?sort=discount', title: 'Big Brand Day', sub: 'Harga terbaik hari ini' },
-    { img: SIVA + '/11_2026/FM-Wellness-Day-Nov_HP-desktop.jpg', href: '/catalog?sort=discount', title: 'Wellness Day', sub: 'Diskon s.d 60%' },
-    { img: SIVA + '/03_2025/ramadan-c1-LB-kke.jpg', href: '/catalog?cat=53203', title: 'Health & Beauty', sub: 'Cashback s.d 100rb' },
-  ],
+  /* 1. 主轮播：源站真实的 Carousel 1/2/6（3 张，互不重复） */
+  banners: (ASSETS.hero || []).map((img, i) => ({
+    img,
+    href: ['/catalog?sort=discount', '/catalog?sort=terlaris', '/catalog'][i] || '/catalog',
+    alt: (ASSETS.heroAlt || [])[i] || 'Promo Blibli',
+  })),
+  /* 2. Trust 四宫格：源站真实 blue-manifesto 图标 */
+  trust: (ASSETS.trust || []).map((t) => t.label),
+  trustIcons: (ASSETS.trust || []).map((t) => t.img),
+  /* 3. 快捷入口：源站 favourite__item 的真实图标与文案 */
+  quick: (ASSETS.quick || []).map((q, i) => ({
+    label: q.label,
+    icon: q.icon,
+    href: [
+      '/catalog', '/catalog?sort=discount', '/catalog?sort=discount', '/catalog?sort=discount',
+      '/c1/bliblimart/53400', '/catalog', '/catalog', '/policy?slug=seller', '/catalog',
+      '/policy?slug=payment', '/policy?slug=payment', '/policy?slug=payment',
+      '/c1/home-living/53203', '/c1/kesehatan-kecantikan/53203', '/catalog',
+      '/catalog?sort=discount', '/catalog',
+    ][i] || '/catalog',
+  })),
+  /* 4. 通栏长 banner：源站真实的 Histeria 12.12 long banner */
+  longBanner: ASSETS.longBanner
+    ? { img: ASSETS.longBanner, href: '/catalog?sort=discount', alt: 'Blibli Histeria 12.12' }
+    : null,
   /* 5. Member baru */
   member: {
     title: 'Member baru? Ini promo mu!',
@@ -282,19 +325,19 @@ const home = {
     amount: 'Rp25.000',
     code: 'NUZ2026-25',
     more: '/register',
-    items: byDiscount.slice(0, 8),
+    items: take(byDiscount, 8),
   },
   /* 6. Flash sale */
   flash: {
     endsAt: Date.now() + 4 * 3600e3 + 34 * 60e3,
     note: 'Belanja 250 rb, Hemat 10 rb',
     more: '/catalog?sort=discount',
-    items: byDiscountMix.slice(0, 10).map((p, i) => ({ ...p, soldPct: 35 + ((i * 11) % 55) })),
+    items: take(byDiscountMix, 10).map((p, i) => ({ ...p, soldPct: 35 + ((i * 11) % 55) })),
   },
   /* 7. Lagi disuka di Blibli */
   discuss: {
     title: 'Lagi disuka di Blibli',
-    items: byRc.slice(0, 10).map((p) => ({ id: p.id, name: p.name, img: p.img, disc: p.disc, price: p.price })),
+    items: take(byRc, 10).map((p) => ({ id: p.id, name: p.name, img: p.img, disc: p.disc, price: p.price })),
   },
   /* 8/9/10. Special deals ×2 + XTRA untungnya */
   deals: [
@@ -302,23 +345,23 @@ const home = {
       title: 'Special deals hari ini',
       more: '/catalog?sort=discount',
       promo: { label: 'Harga Terbaik', amount: 'Rp1.350.000', img: (byDiscount[0] || {}).img || '' },
-      items: byRc.slice(40, 45),
+      items: take(byRc, 5),
     },
     {
       title: 'Special deals hari ini',
       more: '/catalog?sort=terlaris',
       promo: { label: 'Ekstra diskon s.d', amount: '50rb', img: (byDiscount[3] || {}).img || '' },
-      items: byRc.slice(46, 51),
+      items: take(byRc, 5),
     },
     {
       title: 'XTRA untungnya!',
       more: '/catalog',
       promo: { label: 'XTRA promo', amount: 'Diskon s.d 8%', img: (byDiscount[6] || {}).img || '' },
-      items: byRc.slice(52, 57),
+      items: take(byRc, 5),
     },
   ],
   /* 11. Belanja dari seller favoritmu */
-  sellers: byRc.slice(60, 66).map((p, i) => ({
+  sellers: take(byRc, 6).map((p, i) => ({
     brand: p.brand || 'Toko ' + (p.mid || ''),
     img: p.img,
     id: p.id,
@@ -326,18 +369,15 @@ const home = {
     slug: p.slug,
     label: ['Diskon s.d Rp5 rb', 'Jangan lewatkan', 'Diskon 7% s.d Rp250 rb', 'Penawaran menarik', 'Gratis ongkir', 'Cashback 10%'][i] || 'Jangan lewatkan',
   })),
-  /* 12. Galeri promo spesial */
-  gallery: [
-    { img: SIVA + '/11_2026/crtv20682_hp-desktop_javina_11_26.jpg', href: '/catalog', alt: 'Promo spesial 1' },
-    { img: SIVA + '/11_2026/enfa-bbd-nov30-Carousel_2000x500.png', href: '/catalog', alt: 'Promo spesial 2' },
-    { img: SIVA + '/11_2026/FM-Wellness-Day-Nov_HP-desktop.jpg', href: '/catalog', alt: 'Promo spesial 3' },
-    { img: SIVA + '/03_2025/ramadan-c1-LB-kke.jpg', href: '/catalog?cat=53203', alt: 'Promo spesial 4' },
-  ],
-  /* 13. 关键词 chips */
+  /* 12. 关键词 chips */
   keywords: ['Sirkuit', 'Zona 40rb', 'Serba 50rb', 'Gratis ongkir', 'Bliblimart', 'Kesehatan', 'Sepatu', 'Skincare', 'iPhone', 'Samsung', 'Susu', 'Vitamin'],
-  /* 14. 长商品流（真实商品，按热度轮转） */
-  feed: Array.from({ length: 120 }, (_, i) => byRc[(i * 137) % Math.min(byRc.length, 4000)]).filter(Boolean),
+  /* 13. 长商品流（真实商品，全部图片实测可用） */
+  feed: take(byRc.concat(byPopular), 120),
   popular: ['glucosamine', 'sepatu nike', 'betadine', 'vitamin c', 'skincare', 'susu bayi', 'headphone', 'tas ransel'],
+  /* 14. 会员区图标 + 页脚真实 logo（源站素材） */
+  memberIcon: ASSETS.memberIcon || '',
+  footerLogos: ASSETS.footerLogos || [],
+  footerBrands: ASSETS.footerBrands || [],
 };
 fs.writeFileSync(path.join(DATA, 'home.json'), JSON.stringify(home), 'utf8');
 console.log('home.json', (JSON.stringify(home).length / 1024).toFixed(0) + 'KB');
