@@ -151,6 +151,31 @@ img.long-banner { display: block; width: 100%; aspect-ratio: 1200 / 170; object-
 #footer-logos .fl-row img { height: 26px; width: auto; object-fit: contain; filter: grayscale(.15); }
 #footer-logos .fl-row img:hover { filter: none; }
 
+/* ---------------------------------------------- 热卖专区（TOP100 · 5 折） */
+#sec-hot .hot-sub { font-size: 13px; color: var(--muted); }
+.hot-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.hot-card { background: #fff; border-radius: 8px; display: flex; flex-direction: column; }
+.hot-card .thumb { position: relative; display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #fff; }
+.hot-card .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.hot-card .hot-badge { position: absolute; top: 8px; left: 8px; background: #e01b30; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; border-radius: 4px; padding: 0 5px; }
+.hot-card .nm { font-size: 14px; font-weight: 500; line-height: 18px; color: var(--ink); margin: 5px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 36px; }
+.hot-card .nm:hover { color: var(--blue); }
+.hot-card .pr { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; white-space: nowrap; }
+.hot-card .pr b { font-size: 16px; font-weight: 700; color: var(--red); }
+.hot-card .pr s { font-size: 12px; color: var(--muted-2); }
+.hot-card .rate { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; }
+.hot-card .rate .st { color: #f5a623; letter-spacing: -1px; }
+.hot-card .rate b { color: var(--ink); }
+.hot-card .rate .mo { color: var(--red); }
+.hot-card .quote { margin-top: 6px; background: #f7f8fa; border-radius: 6px; padding: 6px 8px; font-size: 11.5px; line-height: 15px; color: var(--muted); }
+.hot-card .quote .q-st { color: #f5a623; display: block; margin-bottom: 2px; letter-spacing: -1px; }
+.hot-card .quote .q-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hot-card .quote .q-u { display: block; margin-top: 3px; color: var(--muted-2); }
+.hot-card .quote.empty-q { color: var(--muted-2); font-style: italic; }
+.hot-card .hot-add { margin-top: 8px; height: 32px; border-radius: 6px; width: 100%; }
+.hot-more-wrap { text-align: center; padding: 20px 0 4px; }
+.hot-more-wrap .btn { min-width: 210px; height: 42px; border-radius: 64px; font-size: 14px; }
+
 /* ----------------------------------------------------------- home hero */
 .section { padding: 24px 0 0; }
 .section-head { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
@@ -621,6 +646,8 @@ img.long-banner { display: block; width: 100%; aspect-ratio: 1200 / 170; object-
   .header-actions .icon-btn.cart { width: 38px; height: 38px; }
   .header-actions .m-login { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; }
   .listing { grid-template-columns: 1fr; }
+  /* 热卖专区：平板 3 列 */
+  .hot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .cat-search { display: block; margin: 0 0 10px; }
   .cat-search input { width: 100%; height: 40px; border: 1px solid var(--input-line); border-radius: 8px; padding: 0 12px; font-size: 14px; outline: 0; background: #fff; }
   .cat-search input:focus { border-color: var(--blue); }
@@ -725,6 +752,17 @@ img.long-banner { display: block; width: 100%; aspect-ratio: 1200 / 170; object-
   body:has(.m-paybar) { padding-bottom: 150px; }
   .cart-row { border-bottom: 0; }
   .sum-card { margin-top: 0; }
+
+  /* 手机端热卖专区：2 列，首屏 6 个 + 「Temukan lebih banyak」每次 +6 */
+  .hot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hot-card .nm { font-size: 12px; line-height: 16px; height: 32px; }
+  .hot-card .pr b { font-size: 15px; }
+  .hot-card .quote { font-size: 11px; line-height: 14px; padding: 5px 6px; margin-top: 5px; }
+  .hot-card .quote .q-t { -webkit-line-clamp: 2; }
+  .hot-card .quote .q-st { margin-bottom: 1px; }
+  .hot-card .hot-add { height: 30px; font-size: 12px; }
+  .hot-more-wrap .btn { width: 100%; }
+  .hot-more-wrap { padding: 16px 0 0; }
 
   /* PDP / 购物车 / 结账 */
   .pdp { grid-template-columns: 1fr; gap: 14px; }

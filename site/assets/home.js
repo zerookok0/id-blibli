@@ -147,7 +147,73 @@
     });
   }
 
-  /* ------------------------------------------------- 7. Lagi disuka di Blibli */
+  /* ------------------------------------------------ 6b. 热卖专区（TOP100 · 5 折）
+     折叠展示：手机端首屏 6 个，桌面 12 个；「Temukan lebih banyak」每次 +6 */
+  var hotState = { items: [], shown: 0, step: 6, first: 6 };
+  function isMobile() { return window.innerWidth <= 720; }
+
+  function hotCard(x) {
+    var rv = (x.rv && x.rv[0]) || null;
+    var stars = '';
+    var n = Math.round(Number(x.r) || 0);
+    for (var i = 1; i <= 5; i++) stars += i <= n ? '★' : '☆';
+    return '<div class="hot-card">' +
+      '<a class="thumb" href="' + BL.url.product(x) + '">' +
+      '<img src="' + esc(BL.img.medium(x.img)) + '" alt="' + esc(x.n) + '" loading="lazy" decoding="async" onerror="BL.img.onError(this)">' +
+      '<span class="hot-badge">50%</span>' +
+      '</a>' +
+      '<a class="nm" href="' + BL.url.product(x) + '">' + esc(x.n) + '</a>' +
+      '<div class="pr"><b>' + BL.fmt.rp(x.price) + '</b><s>' + BL.fmt.rp(x.src) + '</s></div>' +
+      '<div class="rate"><span class="st">' + stars + '</span><b>' + (Number(x.r) || 0).toFixed(1).replace('.', ',') + '</b>' +
+      '<span class="rc">' + BL.fmt.short(x.rc) + ' ulasan</span>' +
+      (x.ml ? '<span class="mo">· ' + esc(x.ml.replace('Dibeli ', '')) + '</span>' : '') + '</div>' +
+      (rv ? '<div class="quote"><span class="q-st">' + '★'.repeat(Math.max(1, Math.round(rv.r || 5))) + '</span>' +
+        '<span class="q-t">“' + esc(rv.t) + '”</span><span class="q-u">— ' + esc(rv.u) + '</span></div>'
+        : '<div class="quote empty-q">Belum ada ulasan tertulis</div>') +
+      '<button class="btn sm hot-add" type="button" data-add="' + esc(x.id) + '">Tambah ke Bag</button>' +
+      '</div>';
+  }
+
+  function renderHot(data) {
+    var el = BL.$('#sec-hot');
+    if (!el || !data || !data.items || !data.items.length) return;
+    hotState.items = data.items;
+    hotState.first = isMobile() ? 6 : 12;
+    hotState.shown = 0;
+    el.innerHTML = '<div class="section-head">' +
+      '<h2>Lagi panas · diskon 50%</h2>' +
+      '<span class="hot-sub">' + BL.fmt.num(data.items.length) + ' produk terlaris Blibli</span>' +
+      '<a class="more" href="/catalog?sort=terlaris">Lihat semua</a></div>' +
+      '<div class="hot-grid" id="hot-grid"></div>' +
+      '<div class="hot-more-wrap"><button class="btn ghost" type="button" id="hot-more">Temukan lebih banyak</button></div>';
+    hotAdd(hotState.first);
+    var btn = BL.$('#hot-more');
+    if (btn) btn.addEventListener('click', function () { hotAdd(6); });
+  }
+
+  function hotAdd(n) {
+    var grid = BL.$('#hot-grid');
+    if (!grid) return;
+    var next = hotState.items.slice(hotState.shown, hotState.shown + n);
+    hotState.shown += next.length;
+    grid.insertAdjacentHTML('beforeend', next.map(hotCard).join(''));
+    var btn = BL.$('#hot-more');
+    if (btn) btn.style.display = hotState.shown >= hotState.items.length ? 'none' : '';
+  }
+
+  /* 热卖区加购 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-add]');
+    if (!b) return;
+    var id = b.getAttribute('data-add');
+    var x = hotState.items.find(function (i) { return i.id === id; });
+    if (!x) return;
+    BL.cart.add({
+      id: x.id, name: x.n, slug: x.s, price: x.price, list: x.src,
+      img: x.img, brand: x.b, mid: '',
+    }, 1);
+    BL.toast('Ditambahkan ke keranjang');
+  });
   function renderDiscuss(d) {
     var el = BL.$('#sec-discuss');
     if (!el || !d) return;
@@ -256,6 +322,8 @@
     renderFeed(h.feed);
     var btn = BL.$('#feed-more');
     if (btn) btn.addEventListener('click', function () { addFeed(48); });
+    // 热卖专区（独立数据文件，明文 JSON，加载失败不影响其它区块）
+    BL.data.json('/data/hot100.json').then(renderHot).catch(function (e) { console.error('hot100', e); });
   }).catch(function (e) {
     console.error('home data', e);
     BL.$('#sec-feed').innerHTML = '<div class="empty"><div class="ico">⚠️</div>Gagal memuat data. Jalankan <code>node scripts/parse.mjs</code> lalu <code>node scripts/build.mjs</code>.</div>';

@@ -23,7 +23,18 @@
 
 **移动端（≤720px，按源站手机版实测）**：头部 56px（扫一扫 + 搜索 38px + 蓝色 Masuk 胶囊）+ 地址行 36px；轮播 **peek 露出型**（卡宽 88%、间距 10px、步进 = 卡宽 + 间距）；信任条横滑；快捷入口圆形图标横滑；会员区浅蓝圆角 + 券码 Salin；闪购横滑 118px；商品 2 列 8px 间距（名字 12/16、价 14/600）；类目页顶部「Cari di kategori ini」搜索框（只改 `q`、防抖 260ms、保留 utm）+ 底部 sheet 筛选（`Terapkan · N produk`）；商品页全宽图集（`1/8` 计数 + 返回圆钮）、评分 pill、`Pilih lokasi untuk cek pengiriman` 行、`Pakai voucher biar hemat` 区块、灰底信任条、固定底部三键（聊天 / Beli sekarang / Tambah ke Bag，72px、48px 胶囊）；购物车按店铺分组 + 吸底「Buat pesanan (N)」；结账页吸底「Bayar sekarang」（只转发点击给 `#bp-submit`）；底部导航 5 项 57px（Beranda / Blibli Bonus / Bag / Daftar pesanan / Akun）+ `safe-area-inset` + `viewport-fit=cover`；全站 `<link rel="preconnect">` 到图片 CDN，首屏 banner `fetchpriority="high"`、其余图片 `loading="lazy" decoding="async"`。
 
-**首页区块（与源站同序）**：轮播 → Trust → 快捷入口 → 三连促销 → Member promo（含券码 Salin）→ Flash sale（倒计时+进度条）→ Lagi disuka → Special deals ×2 → XTRA untungnya → Seller favorit → Galeri promo → 关键词 chips → 长商品流（120 件，按 48 件追加）→ 页脚。
+**首页区块（与源站同序）**：轮播 → Trust → 快捷入口 → 通栏长 banner → Member promo（含券码 Salin）→ Flash sale（倒计时+进度条）→ **热卖专区（源站 TOP100 热销 · 5 折）** → Lagi disuka → Special deals ×2 → XTRA untungnya → Seller favorit → 页脚真实 logo 墙 → 关键词 chips → 长商品流（120 件，按 48 件追加）→ 页脚。
+
+### 热卖专区（`data/hot100.json`）
+
+| 项 | 口径 |
+|---|---|
+| 选品 | 源站 `sort=16`（Terlaris 官方热销排序）深翻 105 个请求、4,677 件去重商品，按 `monthlySoldCountLabel`（Dibeli N kali bulan ini）取 **TOP 100** |
+| 价格 | **源站售价 × 0.5**（取整到 50 盾）；划线价 = 源站原价，折扣角标 `50%` |
+| 评价 | `reviewCount` 同步源站评价数；每张卡展示 **1 条真实评论**（`/backend/product-review/public-reviews` 拉的原文 + 用户 + 星级），源站无文字评论时显示「Belum ada ulasan tertulis」 |
+| 图片 | 100 件逐张实测 HTTP 200 才收录（1 件源站缺图，用搜索接口补到真实图） |
+| 折叠 | **手机端首屏 6 个 / 桌面 12 个**，「Temukan lebih banyak」每次 **+6**，取完自动隐藏按钮 |
+| 加购 | 每张卡可直接「Tambah ke Bag」，价格按 5 折计入购物车 |
 
 **数据规模**：入库 **113,245 件在售商品**（原站类目 sitemap 1,255 个类目，实际抓到 148,758 行后按 SKU 去重），
 15 个一级类目 × 60 个子类目导航；其中 **2,500 件**商品额外抓了官方描述、规格表、真实评论（含评分分布）。

@@ -50,6 +50,8 @@ const send = (method, params = {}) => new Promise((res) => { const id = ++mid; p
 await send('Emulation.clearDeviceMetricsOverride');
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await send('Page.enable');
+await send('Network.enable').catch(() => {});
+await send('Network.setCacheDisabled', { cacheDisabled: true }).catch(() => {});
 await send('Page.bringToFront').catch(() => {});
 // 后台标签页会把 visibilityState 置为 hidden，connector 的防抖/定时器会被节流 → 强制前台可见
 await send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
@@ -324,6 +326,49 @@ await sleep(3500);
 const login = { url: await run('location.href'), err: await run(`(document.querySelector('.alert.err, #login-err')||{}).textContent||''`) };
 ok('老用户任意密码登录成功', String(login.url).includes('/account') || !login.err, JSON.stringify(login).slice(0, 140));
 
+await goto(BASE + '/', 9000);
+const hot = JSON.parse(await run(`(function(){
+  var cards = document.querySelectorAll('#hot-grid .hot-card');
+  var first = cards[0];
+  return JSON.stringify({
+    cards: cards.length,
+    total: (document.querySelector('#sec-hot .hot-sub')||{}).textContent || '',
+    hasBtn: !!document.getElementById('hot-more'),
+    price: (first.querySelector('.pr b')||{}).textContent || '',
+    src: (first.querySelector('.pr s')||{}).textContent || '',
+    badge: (first.querySelector('.hot-badge')||{}).textContent || '',
+    rc: (first.querySelector('.rate .rc')||{}).textContent || '',
+    quote: (first.querySelector('.quote .q-t')||{}).textContent || '',
+    quoteUser: (first.querySelector('.quote .q-u')||{}).textContent || '',
+    brokenImgs: [...document.querySelectorAll('#hot-grid img')].filter(function(i){return i.complete && i.naturalWidth===0;}).length
+  });
+})()`));
+ok('热卖专区已渲染', hot.cards > 0, String(hot.cards));
+ok('热卖专区标注 100 件', /100/.test(hot.total), hot.total);
+ok('热卖折扣价 = 源站价 5 折', (function () {
+  const n = (s) => Number(String(s).replace(/[^\d]/g, '')) || 0;
+  return Math.abs(n(hot.price) * 2 - n(hot.src)) <= 100;
+})(), `${hot.price} vs ${hot.src}`);
+ok('热卖卡有 50% 角标', hot.badge === '50%', hot.badge);
+ok('热卖卡同步评价数', /ulasan/.test(hot.rc), hot.rc);
+ok('热卖卡显示真实评价内容', hot.quote.length > 6 && hot.quoteUser.trim().length > 2, hot.quote.slice(0, 24));
+ok('热卖区无坏图', hot.brokenImgs === 0, String(hot.brokenImgs));
+const hotMore = await run(`(function(){
+  var before = document.querySelectorAll('#hot-grid .hot-card').length;
+  document.getElementById('hot-more').click();
+  return before + '→' + document.querySelectorAll('#hot-grid .hot-card').length;
+})()`);
+const hotParts = String(hotMore).split('→').map(Number);
+ok('「Temukan lebih banyak」每次 +6', hotParts[1] - hotParts[0] === 6, hotMore);
+const hotAdd = await run(`(function(){
+  var b = document.querySelector('#hot-grid .hot-add');
+  var n0 = JSON.parse(localStorage.getItem('bl_cart')||'[]').length;
+  b.click();
+  var n1 = JSON.parse(localStorage.getItem('bl_cart')||'[]').length;
+  return n0 + '→' + n1;
+})()`);
+ok('热卖区可直接加购', Number(hotAdd.split('→')[1]) > Number(hotAdd.split('→')[0]), hotAdd);
+
 console.log('\n[e2e] 移动端 390px');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 for (const p of ['/', '/catalog?cat=53203', '/p/' + String(await run(`'BUM-60037-00005'`)), '/cart', '/checkout']) {
@@ -350,6 +395,20 @@ const mDots = await run(`(async function(){
 const [mT, mExp, mCap] = String(mDots).split('|');
 ok('手机端圆点切换位移正确', Math.abs(Number(String(mT).replace(/[^\d.-]/g, '')) - Number(mExp)) <= 2, `${mT} vs ${mExp}`);
 ok('轮播副标题随切换更新', !!mCap && mCap.length > 2, String(mCap));
+
+await goto(BASE + '/catalog?cat=53203', 8000);
+// 手机端热卖区：首屏 6 个，+6 递增
+const hotM = JSON.parse(await run(`JSON.stringify({ first: null })`));
+await goto(BASE + '/', 9000);
+const hotMobile = JSON.parse(await run(`(function(){
+  var before = document.querySelectorAll('#hot-grid .hot-card').length;
+  document.getElementById('hot-more').click();
+  var after = document.querySelectorAll('#hot-grid .hot-card').length;
+  return JSON.stringify({ before: before, after: after, cols: getComputedStyle(document.querySelector('.hot-grid')).gridTemplateColumns.split(' ').length });
+})()`));
+ok('手机端热卖首屏 6 个', hotMobile.before === 6, String(hotMobile.before));
+ok('手机端「发现更多」+6', hotMobile.after - hotMobile.before === 6, `${hotMobile.before}→${hotMobile.after}`);
+ok('手机端热卖 2 列', hotMobile.cols === 2, String(hotMobile.cols));
 
 await goto(BASE + '/catalog?cat=53203', 8000);
 const mCat = JSON.parse(await run(`JSON.stringify({
