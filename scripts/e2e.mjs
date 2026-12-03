@@ -471,6 +471,26 @@ const hotPdpPrice = await run(`(document.querySelector('.pdp-price')||{}).textCo
 const num = (s) => Number(String(s).replace(/[^0-9]/g, '')) || 0;
 ok('热卖商品详情页与首页同价（5 折）', num(hotPdpPrice) === hotFirst.price, `${hotPdpPrice} vs ${hotFirst.price}`);
 
+// 回归：详情页 → 购物车 → 结账页 三处价格必须一致（曾出现结账页回到原价）
+await run(`(function(){
+  localStorage.removeItem('bl_cart');
+  document.querySelector('.pdp-actions .btn').click();
+  return 1;
+})()`);
+await sleep(800);
+const cartPrice = await run(`(JSON.parse(localStorage.getItem('bl_cart')||'[]')[0]||{}).price`);
+ok('加购写入的是 5 折价', Number(cartPrice) === hotFirst.price, `${cartPrice} vs ${hotFirst.price}`);
+await goto(BASE + '/checkout', 6000);
+const coChain = JSON.parse(await run(`JSON.stringify({
+  item: (document.querySelector('.co-item .q')||{}).textContent || '',
+  sub: (document.getElementById('co-sub')||{}).textContent || '',
+  total: (document.getElementById('bp-total')||{}).textContent || '',
+  bp: window.__BP_CART__ ? window.__BP_CART__.total : null
+})`));
+ok('结账页单价 = 5 折价', num(coChain.sub) === hotFirst.price, `${coChain.sub} vs ${hotFirst.price}`);
+ok('结账页合计 = 5 折价（免运费）', num(coChain.total) === hotFirst.price, `${coChain.total} vs ${hotFirst.price}`);
+ok('__BP_CART__.total 同源', Number(coChain.bp) === hotFirst.price, `${coChain.bp} vs ${hotFirst.price}`);
+
 // 回归：全场免运费
 await run(`localStorage.setItem('bl_cart', JSON.stringify([{id:'T1',name:'Test',price:10000,list:20000,img:'',qty:1,brand:'',mid:''}]))`);
 await goto(BASE + '/checkout', 6000);

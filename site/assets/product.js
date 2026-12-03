@@ -555,7 +555,12 @@
 
     function addToCart() {
       if (!state.card) return false;
-      BL.cart.add(state.card, state.qty);
+      // 始终用「当前展示价」入车（含热卖 5 折、变体切价），保证详情页/购物车/结账页三处同价
+      var live = Object.assign({}, state.card, {
+        price: (state.m && state.m.price) || state.card.price,
+        list: state.card.list || state.card.price,
+      });
+      BL.cart.add(live, state.qty);
       BL.toast('Ditambahkan ke keranjang');
       return true;
     }
@@ -752,7 +757,6 @@
         return;
       }
 
-      state.card = pack.card;
       state.detail = detail;
       // 热卖专区的 100 件：价格与首页一致（源站价 5 折，划线价 = 源站价）
       var hotItem = (window.__HOT_ITEM__ || {})[pack.card.id];
@@ -762,6 +766,9 @@
           img: pack.card.img || hotItem.img, slug: pack.card.slug || hotItem.s,
         });
       }
+      // 🔴 必须在折价覆盖之后再赋给 state.card，否则加购会把「源站原价」写进购物车，
+      //    导致详情页是 5 折、结账页却回到原价
+      state.card = pack.card;
       var m = buildModel(pack.card, detail, catMap);
       if (hotItem) m.hotDeal = true;
       render(m);
